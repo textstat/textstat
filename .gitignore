@@ -650,3 +650,7 @@ MigrationBackup/
 # pylint
 .pylint.d/
 # End of https://www.gitignore.io/api/vim,emacs,linux,macos,python,windows,pycharm,visualstudio,visualstudiocode
+
+# flawd
+.flawd/
+flawd-report/
