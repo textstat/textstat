@@ -304,9 +304,14 @@ It is recommended to aim for a score equal to or lower than 25.
 textstat.reading_time(text, ms_per_char=14.69)
 ```
 
-Returns the reading time of the given text.
+Returns an estimate in seconds: the number of non-whitespace characters
+multiplied by `ms_per_char`, divided by 1,000. The default is 14.69 ms per
+character. Two texts of the same length therefore get the same estimate,
+regardless of their readability scores.
 
-Assumes 14.69ms per character.
+To calibrate the estimate for your readers, divide their measured reading
+time in milliseconds by the number of non-whitespace characters in a
+sample. For example, 30 seconds for 1,000 characters gives `ms_per_char=30`.
 
 > Further reading in
 [This academic paper](https://homepages.inf.ed.ac.uk/keller/papers/cognition08a.pdf)
