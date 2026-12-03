@@ -398,7 +398,10 @@ class textstatistics:
         text : str
             A text string.
         interval : int or None, optional
-            The interval. The default is None (1).
+            Number of words to express the average over. For example, if
+            the text averages 1.5 syllables per word, ``interval=100``
+            returns 150 syllables per 100 words. This scales the ratio for
+            the whole text; it does not split the text into windows.
 
         Returns
         -------
