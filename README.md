@@ -160,9 +160,10 @@ the score can be. A negative score is valid.
 textstat.flesch_kincaid_grade(text)
 ```
 
-Returns the Flesch-Kincaid Grade of the given text. This is a grade
-formula in that a score of 9.3 means that a ninth grader would be able to
-read the document.
+Returns an estimated **US school grade**, not a recommended reading age.
+For example, 9.3 indicates roughly US ninth-grade reading difficulty; it
+does not mean the text is suitable for a nine-year-old. School year numbers
+are not interchangeable across countries.
 
 > Further reading on
 [Wikipedia](https://en.wikipedia.org/wiki/Flesch%E2%80%93Kincaid_readability_tests#Flesch%E2%80%93Kincaid_grade_level)
