@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from ..utils._typed_cache import typed_cache
 from ._sentences_per_word import sentences_per_word
-from ._chars_per_word import chars_per_word
+from ._letters_per_word import letters_per_word
 
 
 @typed_cache
@@ -21,9 +21,9 @@ def gulpease_index(text: str) -> float:
         The Gulpease Index for `text`
     """
     spw = sentences_per_word(text)
-    cpw = chars_per_word(text)
+    lpw = letters_per_word(text)
 
-    if spw == 0 or cpw == 0:
+    if spw == 0 or lpw == 0:
         return 0.0
 
-    return (300 * spw) - (10 * cpw) + 89
+    return (300 * spw) - (10 * lpw) + 89
