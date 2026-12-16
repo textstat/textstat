@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import re
-
 from ..utils._typed_cache import typed_cache
-from ..transformations._remove_punctuation import remove_punctuation
 
 
 @typed_cache
@@ -21,6 +18,5 @@ def count_letters(text: str) -> int:
         The number of letters in text.
 
     """
-    # Ignore spaces
-    text = re.sub(r"\s", "", text)
-    return len(remove_punctuation(text, rm_apostrophe=True))
+    # Match the Unicode word characters kept after stripping spaces and punctuation.
+    return sum(map(str.isalnum, text)) + text.count("_")

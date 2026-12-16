@@ -18,6 +18,7 @@ from .. import resources
             nonsense...my guy! a who's-who, veritably.""",
             57,
         ),
+        ("a_b\t2\u00a0é!界", 6),
         (resources.LONG_TEXT, 1686),
         (resources.EASY_HUNGARIAN_TEXT, 42),
     ],

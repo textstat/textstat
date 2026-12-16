@@ -17,6 +17,8 @@ from .. import resources
         ("a b", False, 3),
         ("a $!&#@*b", True, 8),
         ("a $!&#@*b", False, 9),
+        ("a_b\t2\u00a0é!界", True, 7),
+        ("a_b\t2\u00a0é!界", False, 9),
         (resources.LONG_TEXT, True, 1748),
         (resources.LONG_TEXT, False, 2123),
         (resources.EASY_HUNGARIAN_TEXT, True, 43),

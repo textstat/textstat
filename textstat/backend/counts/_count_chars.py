@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import re
-
 from ..utils._typed_cache import typed_cache
 
 
@@ -23,5 +21,5 @@ def count_chars(text: str, ignore_spaces: bool) -> int:
 
     """
     if ignore_spaces:
-        text = re.sub(r"\s", "", text)
+        return len(text) - sum(map(str.isspace, text))
     return len(text)
