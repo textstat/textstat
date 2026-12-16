@@ -3,7 +3,17 @@ from __future__ import annotations
 import re
 
 from ..utils._typed_cache import typed_cache
-from ..selections._list_words import list_words
+
+# Arabic harakat, tanween, shadda, sukun, other Arabic combining marks and the
+# dagger alef. Python's ``\w`` does not match combining marks, so the generic
+# punctuation removal in ``list_words`` deletes them; keep them here.
+_ARABIC_MARKS = "\u064b-\u065f\u0670"
+
+
+def list_arabic_words(text: str, rm_apostrophe: bool = True) -> list[str]:
+    """Split ``text`` into words, removing punctuation but keeping Arabic marks."""
+    keep = r"\w\s" + _ARABIC_MARKS + ("" if rm_apostrophe else "'")
+    return re.sub(f"[^{keep}]", "", text).split()
 
 
 @typed_cache
@@ -29,8 +39,10 @@ def count_arabic_syllables(text: str, rm_apostrophe: bool = True) -> int:
     long_count = 0
 
     # tashkeel: fatha | damma | kasra
-    tashkeel = [r"\u064E", r"\u064F", r"\u0650"]
-    char_list = [c for w in list_words(text, rm_apostrophe=rm_apostrophe) for c in w]
+    tashkeel = ["\u064e", "\u064f", "\u0650"]
+    char_list = [
+        c for w in list_arabic_words(text, rm_apostrophe=rm_apostrophe) for c in w
+    ]
 
     for t in tashkeel:
         for i, c in enumerate(char_list):

@@ -3,8 +3,7 @@ from __future__ import annotations
 import re
 
 from ..utils._typed_cache import typed_cache
-from ._count_arabic_syllables import count_arabic_syllables
-from ..selections._list_words import list_words
+from ._count_arabic_syllables import count_arabic_syllables, list_arabic_words
 
 
 @typed_cache
@@ -33,7 +32,7 @@ def count_faseeh(text: str, rm_apostrophe: bool = True) -> int:
     # double faseeh char's: waw wa alef | waw wa noon
     bipattern = re.compile(r"(\u0648\u0627|\u0648\u0646)")
 
-    for w in list_words(text, rm_apostrophe=rm_apostrophe):
+    for w in list_arabic_words(text, rm_apostrophe=rm_apostrophe):
         faseeh_count = len(unipattern.findall(w)) + len(bipattern.findall(w))
 
         if count_arabic_syllables(w) > 5 and faseeh_count > 0:
