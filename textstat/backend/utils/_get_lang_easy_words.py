@@ -24,7 +24,7 @@ else:
         ref = importlib_resources.files("textstat").joinpath(
             f"resources/{lang_root}/easy_words.txt"
         )
-        with ref.open() as f:
+        with ref.open(encoding="utf-8") as f:
             return {ln.strip() for ln in f}
 
 
