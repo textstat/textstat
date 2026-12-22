@@ -148,6 +148,21 @@ class _textstatproperty(Generic[Value]):
     def prop_name(self) -> str:
         return cast(FunctionType, self.fget).__name__
 
+    def _value(self, obj: object) -> Any:
+        """The value for an object, which is only calculated the first time.
+
+        The text of an object can't change, so its properties can't either. Callers get
+        a copy of a collection, so that changing it doesn't change the stored value.
+        """
+        # The key is the property and not its name, because a subclass can use the
+        # property that it replaces, with `super()`
+        cache = vars(obj).setdefault("_cache", {})
+        if self not in cache:
+            cache[self] = self.fget(obj)
+
+        value = cache[self]
+        return value.copy() if isinstance(value, (list, set, dict)) else value
+
     def __set__(self, obj: object, value: object) -> None:
         raise AttributeError(f"can't set attribute '{self.prop_name}'")
 
@@ -164,7 +179,7 @@ class textproperty(_textstatproperty[Value]):
     @overload
     def __get__(self, obj: object, objtype: type | None = None) -> Value: ...
     def __get__(self, obj: object, objtype: Any = None) -> Any:
-        return self if obj is None else self.fget(obj)
+        return self if obj is None else self._value(obj)
 
 
 class filterableproperty(_textstatproperty[Value]):
@@ -175,7 +190,7 @@ class filterableproperty(_textstatproperty[Value]):
     @overload
     def __get__(self, obj: object, objtype: type | None = None) -> Value: ...
     def __get__(self, obj: object, objtype: Any = None) -> Any:
-        return Comparable(self.prop_name, objtype) if obj is None else self.fget(obj)
+        return Comparable(self.prop_name, objtype) if obj is None else self._value(obj)
 
 
 class typedproperty(_textstatproperty[Value]):
@@ -186,4 +201,4 @@ class typedproperty(_textstatproperty[Value]):
     @overload
     def __get__(self, obj: object, objtype: type | None = None) -> Value: ...
     def __get__(self, obj: object, objtype: Any = None) -> Any:
-        return self if obj is None else self.fget(obj)
+        return self if obj is None else self._value(obj)

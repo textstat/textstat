@@ -83,6 +83,10 @@ class Stats:
             )
         self.__text = text
 
+    def __getstate__(self) -> dict[str, Any]:
+        # Without the stored values of properties, which can't be pickled
+        return {k: v for k, v in vars(self).items() if k != "_cache"}
+
     @filterableproperty
     def text(self) -> str:
         """The original text string.

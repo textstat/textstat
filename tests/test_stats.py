@@ -1,6 +1,11 @@
+import pickle
+
 import pytest
 
+import textstat
+from textstat import core
 from textstat.core.mixins import Stats
+from textstat.properties import filterableproperty, textproperty
 
 
 class Text(Stats): ...
@@ -65,3 +70,55 @@ def test_avg_with_names_and_properties():
 def test_avg_of_unknown_attribute():
     with pytest.raises(AttributeError, match="'wrods'.*letters"):
         Text("ab").avg("wrods")
+
+
+def test_properties_are_calculated_once():
+    calls = []
+
+    class Word(core.Word):
+        @filterableproperty
+        def is_counted(self):
+            calls.append(self.text)
+            return True
+
+    class Text(core.Text):
+        word_class = Word
+
+    text = Text("one two")
+
+    assert text.filter(Word.is_counted) == text.filter(Word.is_counted)
+    assert calls == ["one", "two"]
+
+
+def test_changing_a_result_does_not_change_the_text():
+    text = core.Text("one two")
+
+    text.words.clear()
+    text.unique_words.clear()
+    text.word_frequencies.clear()
+
+    assert text.words == ["one", "two"]
+    assert text.unique_words == {"one", "two"}
+    assert text.word_frequencies == {"one": 1, "two": 1}
+
+
+def test_property_can_use_the_one_it_replaces():
+    class Text(core.Text):
+        @textproperty
+        def words(self):
+            return super().words[1:]
+
+    text = Text("one two three")
+
+    assert text.words == text.words == ["two", "three"]
+    assert text.word_count == 2
+
+
+def test_pickle_after_use():
+    text = textstat.Text("One two. Three.")
+    _ = text.flesch_reading_ease()
+
+    copy = pickle.loads(pickle.dumps(text))
+
+    assert copy == text
+    assert copy.words == text.words

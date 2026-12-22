@@ -9,6 +9,11 @@ Changes before 1.0 are in the
 
 - Conditions in `filter` can be combined with `&`, `|` and `~`
 
+### Changed
+
+- Properties are only calculated once for each object. `scores` is about five times faster
+  for long texts
+
 ### Fixed
 
 - `and`, `or`, `not` and `3 < Word.length < 6` in `filter` ignored part of the condition.
