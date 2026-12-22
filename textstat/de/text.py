@@ -1,42 +1,10 @@
-"""German text statistics and readability formulas."""
-
 from __future__ import annotations
-
-from typing import ClassVar
 
 from textstat import core
 from textstat.citation import BookSource, citeable
-from textstat.core.syllables import SyllableCounter, count_nuclei
+from textstat.de.sentence import Sentence
+from textstat.de.word import Word
 from textstat.formula import formula
-
-__all__ = ["Sentence", "Text", "Word"]
-
-
-class Word(core.Word):
-    """A German word.
-
-    Attributes:
-        syllable_counter: Counts vowels and diphthongs.
-    """
-
-    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(
-        count_nuclei("aa|ai|au|äu|ay|ee|ei|eu|ey|ie|oo|ou|(?<!q)u|[aeioyäöü]")
-    )
-
-
-class Sentence(core.Sentence):
-    """A German sentence."""
-
-    word_class = Word
-
-    abbreviations = frozenset(
-        "dr prof hr fr frl st bzw z z.b d.h u.a v.a i.d.r s.o s.u o.ä vgl ca sog evtl ggf inkl zzgl".split()
-    )
-    final_abbreviations = frozenset("usw etc u.s.w usf jr co".split())
-    numeric_abbreviations = frozenset(
-        "nr s bd abb kap jan feb mär apr jun jul aug sep sept okt nov dez".split()
-    )
-    ordinal_periods = True
 
 
 class Text(core.mixins.Lix, core.Text):

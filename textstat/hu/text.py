@@ -1,39 +1,9 @@
-"""Hungarian text statistics and readability formulas."""
-
 from __future__ import annotations
 
-from typing import ClassVar
-
 from textstat import core
-from textstat.core.syllables import SyllableCounter, count_nuclei
 from textstat.formula import formula
-
-__all__ = ["Sentence", "Text", "Word"]
-
-
-class Word(core.Word):
-    """A Hungarian word.
-
-    Attributes:
-        syllable_counter: Counts vowels.
-    """
-
-    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(
-        count_nuclei("[aáeéiíoóöőuúüű]")
-    )
-
-
-class Sentence(core.Sentence):
-    """A Hungarian sentence."""
-
-    word_class = Word
-
-    abbreviations = frozenset("dr ifj id özv prof pl ún ill vö kb".split())
-    final_abbreviations = frozenset("stb u.i".split())
-    numeric_abbreviations = frozenset(
-        "sz u jan febr márc ápr jún júl aug szept okt nov dec".split()
-    )
-    ordinal_periods = True
+from textstat.hu.sentence import Sentence
+from textstat.hu.word import Word
 
 
 class Text(core.mixins.Lix, core.Text):

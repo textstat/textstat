@@ -95,7 +95,7 @@ Add `@citeable` above it if the formula is published.
 
 ## Add a language
 
-A language is a module with a `Word`, `Sentence` and `Text` class. This is a complete one:
+A language is a package with a `Word`, `Sentence` and `Text` class. This is a complete one:
 
 ```python
 >>> from textstat import core
@@ -124,12 +124,14 @@ A language is a module with a `Word`, `Sentence` and `Text` class. This is a com
 
 To add it to textstat:
 
-1. **Module.** Add `textstat/<code>.py`, with the two-letter ISO 639-1 code. Use a package
-   (`textstat/<code>/`) if it needs a word list, like `textstat/es`. Add the code to
-   `languages` and `__all__` in `textstat/__init__.py`.
+1. **Package.** Add a folder `textstat/<code>/`, with the two-letter ISO 639-1 code. Every
+   language has the same files, such as `textstat/fr/`: `word.py`, `sentence.py`, `text.py`,
+   and an `__init__.py` that exports the three classes. Add the code to `languages` and
+   `__all__` in `textstat/__init__.py`.
 2. **Syllables.** `count_nuclei` counts matches of a pattern for one vowel sound. That is
    enough for a language that is spelled as it is spoken. Put longer matches first, such
-   as `"ai|[aeiou]"`. If spelling and sound differ, write a function, like `textstat/fr.py`.
+   as `"ai|[aeiou]"`. If spelling and sound differ, write a function, like
+   `textstat/fr/word.py`.
 3. **Formulas.** Only add formulas that were designed for the language, or adapted to it,
    and cite the paper. The coefficients of an English formula don't give a meaningful score
    for another language. Set `language` in `@citeable` if the title of the paper isn't

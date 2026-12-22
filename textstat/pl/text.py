@@ -1,41 +1,10 @@
-"""Polish text statistics and readability formulas."""
-
 from __future__ import annotations
-
-from typing import ClassVar
 
 from textstat import core
 from textstat.citation import JournalSource, citeable
-from textstat.core.syllables import SyllableCounter, count_nuclei
 from textstat.formula import formula
-
-__all__ = ["Sentence", "Text", "Word"]
-
-
-class Word(core.Word):
-    """A Polish word.
-
-    Attributes:
-        syllable_counter: Counts vowels. An "i" before another vowel only softens
-            the consonant.
-    """
-
-    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(
-        count_nuclei("(?<!n)au|eu|i(?![aąeęoóu])|[aąeęoóuy]")
-    )
-
-
-class Sentence(core.Sentence):
-    """A Polish sentence."""
-
-    word_class = Word
-
-    abbreviations = frozenset(
-        "dr prof mgr inż św ks płk gen np m.in tzn tzw ok ul al".split()
-    )
-    final_abbreviations = frozenset("itd itp etc r w".split())
-    numeric_abbreviations = frozenset("nr str s poz art ust rys tab".split())
-    ordinal_periods = True
+from textstat.pl.sentence import Sentence
+from textstat.pl.word import Word
 
 
 class Text(core.mixins.Lix, core.Text):
