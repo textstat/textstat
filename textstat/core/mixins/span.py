@@ -29,7 +29,10 @@ class Span:
     @textproperty
     def words(self) -> list[Word]:
         """A list of all words found in this span, as `word_class` objects."""
-        return [self.word_class(word) for word in self.word_class.find_all(self.text)]
+        found = self.word_class.find_all(self.text)
+        # Texts repeat most words, so equal words share an object to save memory
+        distinct = {word: self.word_class(word) for word in {*found}}
+        return [distinct[word] for word in found]
 
     @filterableproperty
     def syllables(self) -> int:

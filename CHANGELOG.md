@@ -11,8 +11,9 @@ Changes before 1.0 are in the
 
 ### Changed
 
-- Properties are only calculated once for each object. `scores` is about five times faster
-  for long texts
+- Properties are only calculated once for each object. `scores` is much faster for long
+  texts
+- Equal words in a text are the same object
 - The error for an unknown language, such as `textstat.xx`, lists the languages
 
 ### Fixed

@@ -122,3 +122,10 @@ def test_pickle_after_use():
 
     assert copy == text
     assert copy.words == text.words
+
+
+def test_equal_words_share_an_object():
+    first, other, last = core.Text("one One one").words
+
+    assert first is last
+    assert first is not other
