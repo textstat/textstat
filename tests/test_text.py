@@ -12,7 +12,7 @@ def test_word_count(test_text):
 def test_word_count_prop(test_text):
     text = Text(test_text["text"])
 
-    assert sum(text.word_count.values()) == test_text["statistics"]["words"]
+    assert text.word_count == test_text["statistics"]["words"]
 
 
 def test_character_count(test_text):
@@ -36,7 +36,7 @@ def test_sentence_count(test_text):
 def test_sentence_count_prop(test_text):
     text = Text(test_text["text"])
 
-    assert sum(text.sentence_count.values()) == test_text["statistics"]["sentences"]
+    assert text.sentence_count == test_text["statistics"]["sentences"]
 
 
 def test_average_letter_per_word(test_text):
@@ -68,14 +68,14 @@ def test_blank_text_produces_zero_averages():
 def test_load_text_from_file_path(test_text_file: Path):
     text = Text.load(str(test_text_file))
 
-    assert text.text == test_text_file.read_text()
+    assert text.text == test_text_file.read_text(encoding="utf-8")
 
 
 def test_load_text_from_file(test_text_file: Path):
-    with open(str(test_text_file), "r") as f:
+    with open(str(test_text_file), "r", encoding="utf-8") as f:
         text = Text.load(f)
 
-    assert text.text == test_text_file.read_text()
+    assert text.text == test_text_file.read_text(encoding="utf-8")
 
 
 def test_text_equal_to_string(test_text):
@@ -98,3 +98,7 @@ def test_text_baddly_formed():
     )
 
     assert len(text.sentences) == 8
+
+
+def test_load_text_from_path_object(test_text_file: Path):
+    assert Text.load(test_text_file) == Text.load(str(test_text_file))

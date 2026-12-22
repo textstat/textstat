@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import warnings
-from importlib import resources
-from math import sqrt
+from collections import Counter
+from math import ceil, floor, sqrt
 
 from textstat import core
 from textstat.citation import citeable
@@ -8,9 +10,10 @@ from textstat.citation.metadata import BookSource, JournalSource
 from textstat.en import mixins
 from textstat.en.sentence import Sentence
 from textstat.en.word import Word
+from textstat.formula import formula
 
 
-class Text(mixins.Span, core.Text):
+class Text(mixins.Span, core.mixins.Lix, core.Text):
     """English Text class with readability formulas and text statistics.
 
     Extends the core Text class with English-specific readability formulas
@@ -34,6 +37,7 @@ class Text(mixins.Span, core.Text):
         ),
         doi="10.1037/h0057532",
     )
+    @formula
     def flesch_reading_ease(self) -> float:
         """Calculate Flesch Reading Ease score.
 
@@ -52,6 +56,7 @@ class Text(mixins.Span, core.Text):
         source=BookSource(publisher="Naval Technical Training Command"),
         doi="10.21236/ADA006655",
     )
+    @formula
     def flesch_kincaid_grade(self) -> float:
         """Calculate Flesch-Kincaid Grade Level.
 
@@ -63,19 +68,26 @@ class Text(mixins.Span, core.Text):
             - 15.59
         )
 
+    @citeable(
+        authors=["Mc Laughlin, G.H."],
+        title="SMOG Grading-a New Readability Formula",
+        year=1969,
+        source=JournalSource(
+            name="Journal of Reading", volume=12, issue=8, pages="639-646"
+        ),
+    )
+    @formula
     def smog(self) -> float:
+        """Calculate SMOG (Simple Measure of Gobbledygook).
+
+        Returns the years of education required to understand the text, with the
+        exact regression equation. `smog_grade` uses the simplified equation.
+
+        McLaughlin samples 30 sentences to limit the work of counting by hand. Here,
+        all sentences of the text are used.
         """
-        https://web.archive.org/web/20150905104444/http://www.harrymclaughlin.com/SMOG.htm
-        """
-        # TODO: Implement sampling
-        if len(self.sentences) < 30:
-            warnings.warn(
-                "Texts of fewer than 30 sentences are considered statistically "
-                "invalid, because the formula was normed on 30-sentence samples."
-            )
-        return 1.0430 * sqrt(
-            len(self.filter(Word.syllables >= 3)) * (30 / len(self.sentences)) + 3.1291
-        )
+        self.__warn_about_smog()
+        return self.__smog()
 
     @citeable(
         authors=["Mc Laughlin, G.H."],
@@ -85,20 +97,27 @@ class Text(mixins.Span, core.Text):
             name="Journal of Reading", volume=12, issue=8, pages="639-646"
         ),
     )
+    @formula
     def smog_grade(self) -> float:
-        """Calculate SMOG (Simple Measure of Gobbledygook) grade level.
+        """Calculate SMOG with the simplified equation.
 
-        Returns the years of education required to understand the text.
+        Returns the years of education required to understand the text. This is the
+        equation to use by hand, and `smog` is more precise.
         """
-        # TODO: Implement sampling
+        self.__warn_about_smog()
+        return sqrt(30 * self.avg("polysyllables", per="sentences")) + 3
+
+    def __smog(self) -> float:
+        return 1.0430 * sqrt(30 * self.avg("polysyllables", per="sentences")) + 3.1291
+
+    def __warn_about_smog(self) -> None:
         if len(self.sentences) < 30:
             warnings.warn(
-                "Texts of fewer than 30 sentences are considered statistically "
-                "invalid, because the formula was normed on 30-sentence samples."
+                "SMOG was normed on samples of 30 sentences. The score of a text "
+                "with fewer sentences is not statistically valid.",
+                # Skip the decorators, to point to the code that called the formula
+                stacklevel=5,
             )
-        return (
-            sqrt(len(self.filter(Word.syllables >= 3)) * (30 / len(self.sentences))) + 3
-        )
 
     @citeable(
         authors=["Coleman, M.", "Liau, T.L."],
@@ -109,6 +128,7 @@ class Text(mixins.Span, core.Text):
         ),
         doi="10.1037/h0076540",
     )
+    @formula
     def coleman_liau_index(self) -> float:
         """Calculate Coleman-Liau Index.
 
@@ -126,6 +146,7 @@ class Text(mixins.Span, core.Text):
         year=1967,
         source=BookSource(publisher="Cincinnati University"),
     )
+    @formula
     def automated_readability_index(self) -> float:
         """Calculate Automated Readability Index (ARI).
 
@@ -146,30 +167,25 @@ class Text(mixins.Span, core.Text):
         ),
         doi="10.2307/747086",
     )
+    @formula
     def linsear_write_formula(self) -> float:
+        """Calculate the Linsear Write formula.
+
+        Returns the US grade level required to understand the text. Only the first
+        100 words count, as the formula specifies.
         """
-        Klare, George R. "Assessing readability."
-        Reading research quarterly (1974): 62-102.
-        """
-        # TODO: Implement sampling
-        easy_points = len(self.filter(Word.syllables < 3)) * 1
-        difficult_points = len(self.filter(Word.syllables >= 3)) * 3
+        words = self.words[:100]
+        sentences = words_counted = 0
+        for sentence in self.sentences:
+            if words_counted >= len(words):
+                break
+            sentences += 1
+            words_counted += sentence.length
 
-        result = (easy_points + difficult_points) / len(self.sentences)
+        points = sum(3 if word.syllables >= 3 else 1 for word in words)
+        score = points / sentences
 
-        return result / 2 if result > 20 else (result / 2) - 1
-
-    @citeable(
-        authors=["Chall, Jeanne Sternlicht", "Dale, Edgar"],
-        title="Readability Revisited: The New Dale-Chall Readability Formula",
-        year=1995,
-        source=BookSource(publisher="Brookline Books", isbn="1571290087"),
-    )
-    def dale_chall_readability_score(self) -> float:
-        """ """
-        _word_list = resources.read_text(
-            "textstat.en.resources", "dale_chall_3000.txt"
-        ).split(" ")
+        return score / 2 if score > 20 else (score - 2) / 2
 
     @citeable(
         authors=["Dale, Edgar", "Chall, Jeanne Sternlicht"],
@@ -179,10 +195,36 @@ class Text(mixins.Span, core.Text):
             name="Educational Research Bulletin", volume=27, issue=2, pages="37-54"
         ),
     )
-    def dale_chall_readability_score_original(self) -> float:
-        """ """
-        # TODO: Needs Dale-Chall 763 word list
-        ...
+    @formula
+    def dale_chall_readability_score(self) -> float:
+        """Calculate the original Dale-Chall readability score (1948).
+
+        A score of 4.9 or lower is for US grade 4 and below, and 10 or higher is for
+        college graduates. See `Word.is_difficult` for which words are difficult.
+        """
+        difficult = 100 * self.avg("difficult_words", per="words")
+        score = 0.1579 * difficult + 0.0496 * self.avg("words", per="sentences")
+
+        return score + 3.6365 if difficult > 5 else score
+
+    @citeable(
+        authors=["Chall, Jeanne Sternlicht", "Dale, Edgar"],
+        title="Readability Revisited: The New Dale-Chall Readability Formula",
+        year=1995,
+        source=BookSource(publisher="Brookline Books", isbn="1571290087"),
+    )
+    @formula
+    def new_dale_chall_readability_score(self) -> float:
+        """Calculate the new Dale-Chall readability score (1995).
+
+        Returns a cloze score. Unlike the original, a higher score is an easier text.
+        See `Word.is_difficult` for which words are difficult.
+        """
+        return (
+            64
+            - 95 * self.avg("difficult_words", per="words")
+            - 0.69 * self.avg("words", per="sentences")
+        )
 
     @citeable(
         authors=["Gunning, R."],
@@ -190,44 +232,17 @@ class Text(mixins.Span, core.Text):
         year=1952,
         source=BookSource(publisher="McGraw-Hill"),
     )
+    @formula
     def gunning_fog(self) -> float:
         """Calculate Gunning Fog Index.
 
-        Returns the years of education required to understand the text.
+        Returns the years of education required to understand the text. See
+        `Word.is_complex` for which words are complex.
         """
-        # TODO: Implement sampling
         return 0.4 * (
             self.avg("words", per="sentences")
-            + (len(self.filter(Word.syllables >= 3)) / len(self.words)) * 100
+            + 100 * self.avg("complex_words", per="words")
         )
-
-    @citeable(
-        authors=["Björnsson, C. H."],
-        title="Läsbarhet",
-        year=1968,
-        source=BookSource(publisher="Liber"),
-    )
-    def lix(self) -> float:
-        """ """
-        return (len(self.words) / len(self.sentences)) + (
-            (len(self.filter(Word.length > 6)) / len(self.words)) * 100
-        )
-
-    @citeable(
-        authors=["Anderson, Jonathan"],
-        title="Lix and rix: Variations on a little-known readability index",
-        year=1983,
-        source=JournalSource(
-            name="Journal of Reading", volume=26, issue=6, pages="490-496"
-        ),
-    )
-    def rix(self) -> float:
-        """
-        Anderson, Jonathan.
-        "Lix and rix: Variations on a little-known readability index."
-        Journal of Reading 26.6 (1983): 490-496.
-        """
-        return len(self.filter(Word.length >= 7)) / len(self.sentences)
 
     @citeable(
         authors=["Spache, George"],
@@ -238,11 +253,84 @@ class Text(mixins.Span, core.Text):
         ),
         doi="10.1086/458513",
     )
+    @formula
     def spache_readability(self) -> float:
+        """Calculate the Spache readability score.
+
+        Returns the US grade level required to understand the text. Best for texts
+        up to grade 4.
+
+        This is an approximation. Spache uses Dale's list of 769 easy words, and here
+        `Word.is_difficult` uses the larger Dale-Chall list. The score is therefore
+        lower than one with Spache's list.
         """
-        Spache, George.
-        "A new readability formula for primary-grade reading materials."
-        The Elementary School Journal 53.7 (1953): 410-413.
+        return (
+            0.141 * self.avg("words", per="sentences")
+            + 8.6 * self.avg("difficult_words", per="words")
+            + 0.839
+        )
+
+    @citeable(
+        authors=["McAlpine, Rachel"],
+        title="Global English for Global Business",
+        year=1997,
+        source=BookSource(publisher="Longman"),
+    )
+    @formula
+    def mcalpine_eflaw(self) -> float:
+        """Calculate the McAlpine EFLAW score.
+
+        How difficult a text is for people who learn English as a foreign language.
+        20 or lower is very easy to understand, and 30 or higher is very confusing.
         """
-        # TODO: Needs Dale-Chall 763 word list
-        ...
+        return self.avg("words", per="sentences") + self.avg(
+            "miniwords", per="sentences"
+        )
+
+    @formula
+    def text_standard(self) -> float:
+        """Estimate the US grade level from the consensus of other formulas.
+
+        Returns the most common grade level, from 1 to 18, among: Flesch-Kincaid,
+        Flesch reading ease, SMOG, Coleman-Liau, ARI, Dale-Chall, Linsear Write and
+        Gunning fog. If there is a tie, the first of these formulas decides.
+
+        This is not a published formula, so it can't be cited.
+        """
+        reading_ease = self.flesch_reading_ease()
+        easier_than = [(90, [5]), (80, [6]), (70, [7]), (60, [8, 9]), (50, [10])]
+        easier_than += [(40, [11]), (30, [12])]
+
+        grades: Counter[int] = Counter()
+
+        def add(score: float) -> None:
+            grades.update([floor(score), ceil(score), round(score)])
+
+        add(self.flesch_kincaid_grade())
+        grades.update(
+            next((grade for score, grade in easier_than if reading_ease >= score), [13])
+        )
+        add(self.__smog())
+        add(self.coleman_liau_index())
+        add(self.automated_readability_index())
+        add(self.dale_chall_readability_score())
+        add(self.linsear_write_formula())
+        add(self.gunning_fog())
+
+        return float(min(max(grades.most_common(1)[0][0], 1), 18))
+
+    def text_standard_range(self) -> str:
+        """Describe `text_standard` as a range of grades.
+
+        Examples:
+            >>> text.text_standard_range()
+            '7th and 8th grade'
+        """
+        grade = int(self.text_standard())
+        return f"{_ordinal(max(grade - 1, 0))} and {_ordinal(grade)} grade"
+
+
+def _ordinal(number: int) -> str:
+    if number in (11, 12, 13):
+        return f"{number}th"
+    return f"{number}{({1: 'st', 2: 'nd', 3: 'rd'}).get(number % 10, 'th')}"

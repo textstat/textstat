@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import re
+from collections import Counter
+from os import PathLike
 from typing import Protocol
 
 from textstat.core import mixins
@@ -9,7 +10,7 @@ from textstat.core.word import Word
 from textstat.properties import textproperty
 
 
-class __Readable(Protocol):  # pragma: no cover
+class _Readable(Protocol):  # pragma: no cover
     def read(self) -> str: ...
 
 
@@ -22,20 +23,65 @@ class Text(mixins.Stats, mixins.Span):
 
     Attributes:
         sentence_class: The class to use for creating Sentence objects.
-        word_class: The class to use for creating Word objects.
+        word_class: The class to use for creating Word objects. The sentences of
+            the text use it too, so a subclass only has to set it here.
     """
 
     sentence_class = Sentence
     word_class = Word
 
-    __acronym_regex = re.compile(r"\b(?:[^\W\d_][\.]){2,}", re.UNICODE)
+    sentence_count: int
+    sentence_frequencies: Counter[Sentence]
+    unique_sentences: set[Sentence]
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        super().__init_subclass__(**kwargs)
+
+        if cls.sentence_class.word_class is not cls.word_class:
+            cls.sentence_class = type(
+                cls.sentence_class.__name__,
+                (cls.sentence_class,),
+                {
+                    "__module__": cls.__module__,
+                    "__doc__": cls.sentence_class.__doc__,
+                    "word_class": cls.word_class,
+                },
+            )
 
     @classmethod
-    def load(cls, file_or_path: __Readable | str) -> Text:
+    def formulas(cls) -> list[str]:
+        """The names of the readability formulas of this class.
+
+        Examples:
+            >>> Text.formulas()
+            ['automated_readability_index', 'coleman_liau_index', ...]
+        """
+        return [
+            name
+            for name in dir(cls)
+            if getattr(getattr(cls, name, None), "is_formula", False)
+        ]
+
+    def scores(self, rounding: int | None = None) -> dict[str, float]:
+        """Calculate all readability formulas of this class.
+
+        Args:
+            rounding: The number of decimal places to round the scores to.
+
+        Examples:
+            >>> text.scores(rounding=1)
+            {'automated_readability_index': 5.3, 'coleman_liau_index': 6.0, ...}
+        """
+        return {
+            name: getattr(self, name)(rounding=rounding) for name in self.formulas()
+        }
+
+    @classmethod
+    def load(cls, file_or_path: _Readable | str | PathLike) -> Text:
         """Load text from a file or file-like object.
 
         Args:
-            file_or_path: Either a file path (string) or a file-like object
+            file_or_path: Either a file path or a file-like object
                 with a read() method. Files are opened with UTF-8 encoding
                 (with BOM support via utf-8-sig).
 
@@ -58,24 +104,10 @@ class Text(mixins.Stats, mixins.Span):
 
         return cls(text)
 
-    def __remove_acronyms(self, text: str) -> str:
-        for result in self.__acronym_regex.findall(text):
-            text = text.replace(result, result.replace(".", ""))
-        return text
-
     @textproperty
     def sentences(self) -> list[Sentence]:
-        """A list of all sentences found in the text.
-
-        Sentences are extracted using the sentence_class regex pattern.
-        Acronyms (e.g., "U.S.A.") are handled to avoid incorrect splitting.
-
-        Returns:
-            List of Sentence objects found in the text.
-        """
+        """A list of all sentences found in the text, as `sentence_class` objects."""
         return [
             self.sentence_class(sentence)
-            for sentence in self.sentence_class.regex.findall(
-                self.__remove_acronyms(self.text)
-            )
+            for sentence in self.sentence_class.find_all(self.text)
         ]

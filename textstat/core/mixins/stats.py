@@ -1,34 +1,71 @@
 from __future__ import annotations
 
 import collections
-from typing import Optional
+from typing import Any, Callable
 from unicodedata import category
 
-from textstat.properties import filterableproperty, textproperty
+from textstat.properties import (
+    Comparable,
+    filterableproperty,
+    textproperty,
+)
 
 
-class StatsMeta(type):
-    @classmethod
-    def __prepare__(cls, name, bases):
-        namespace = super().__prepare__(name, bases)
-        namespace["properties"] = [
-            *[*[prop for base in bases for prop in getattr(base, "properties", [])]]
-        ]
-        return namespace
-
-
-class Stats(metaclass=StatsMeta):
+class Stats:
     """Base class providing statistical properties and methods for text analysis.
 
     This class serves as a foundation for text, sentence, and word analysis,
     providing properties for counting elements (letters, characters, words, etc.)
     and methods for computing averages and statistics.
 
+    For every `textproperty` (e.g. `words`), a class also gets:
+
+    - `unique_words`: the set of distinct words
+    - `word_count`: the number of words
+    - `word_frequencies`: a Counter of how often each word occurs
+
     Attributes:
         properties: List of property names that are tracked for statistics.
     """
 
     properties: list[str]
+
+    letter_count: int
+    letter_frequencies: collections.Counter[str]
+    unique_letters: set[str]
+    character_count: int
+    character_frequencies: collections.Counter[str]
+    unique_characters: set[str]
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        super().__init_subclass__(**kwargs)
+
+        cls.properties = [
+            *dict.fromkeys(
+                name
+                for base in reversed(cls.__mro__)
+                for name, value in vars(base).items()
+                if isinstance(value, textproperty)
+            )
+        ]
+
+        for prop in cls.properties:
+            singular = prop.removesuffix("s")
+            cls.__derive(f"unique_{prop}", prop, set)
+            cls.__derive(f"{singular}_count", prop, len)
+            cls.__derive(f"{singular}_frequencies", prop, collections.Counter)
+
+    @classmethod
+    def __derive(cls, name: str, prop: str, function: Callable) -> None:
+        # Don't replace something that a class defines itself.
+        if hasattr(cls, name):
+            return
+
+        def getter(self):
+            return function(getattr(self, prop))
+
+        getter.__name__ = name
+        setattr(cls, name, filterableproperty(getter))
 
     def __new__(cls, *_):
         if cls is Stats:
@@ -37,10 +74,13 @@ class Stats(metaclass=StatsMeta):
             )
         return object.__new__(cls)
 
-    def __init__(self, text):
+    def __init__(self, text: str):
+        if not isinstance(text, str):
+            raise TypeError(
+                f"{type(self).__name__} needs a string, not {type(text).__name__}. "
+                "Use Text.load to read a file."
+            )
         self.__text = text
-        self.__add_unique_properties()
-        self.__add_count_properties()
 
     @filterableproperty
     def text(self) -> str:
@@ -75,32 +115,42 @@ class Stats(metaclass=StatsMeta):
         """
         return [*"".join(self.text.split())]
 
-    def avg(self, attribute: str, per: Optional[str] = None) -> float:
+    def __count(self, attribute: Any) -> int | float:
+        """The size of an attribute, given by its name or as a class property."""
+        if isinstance(attribute, (textproperty, Comparable)):
+            attribute = attribute.prop_name
+
+        if not hasattr(type(self), attribute):
+            raise AttributeError(
+                f"'{type(self).__name__}' has no attribute '{attribute}' to count. "
+                f"Try one of: {', '.join(self.properties)}"
+            )
+
+        value = getattr(self, attribute)
+        return value if isinstance(value, (int, float)) else len(value)
+
+    def avg(self, attribute: Any, per: Any = None) -> float:
         """Calculate the average of one attribute per another attribute.
 
         Useful for computing ratios like average words per sentence or
         average syllables per word.
 
         Args:
-            attribute: The attribute to measure (e.g., 'words', 'syllables').
-            per: The attribute to divide by (e.g., 'sentences', 'words').
-                If None, returns the count or length of the attribute.
+            attribute: The attribute to measure, by name (e.g. 'words') or as a
+                property of the class (e.g. Text.words).
+            per: The attribute to divide by (e.g. 'sentences').
+                If None, returns the count of the attribute.
 
         Returns:
             The average value as a float. Returns 0.0 if division by zero occurs.
 
         Examples:
             >>> text.avg("words", per="sentences")  # Average words per sentence
-            >>> text.avg("syllables", per="words")  # Average syllables per word
+            >>> text.avg(Text.syllables, per=Text.words)  # Syllables per word
         """
-        try:
-            attribute = getattr(self, attribute)
-            per = getattr(self, per)
-            return (attribute if isinstance(attribute, int) else len(attribute)) / (
-                per if isinstance(per, int) else len(per)
-            )
-        except ZeroDivisionError:
-            return 0.0
+        total = self.__count(attribute)
+        divisor = 1 if per is None else self.__count(per)
+        return total / divisor if divisor else 0.0
 
     def stats(self) -> dict[str, int]:
         """Get a dictionary of basic statistics for all tracked properties.
@@ -110,47 +160,24 @@ class Stats(metaclass=StatsMeta):
 
         Examples:
             >>> text.stats()
-            {'words': 42, 'sentences': 3, 'letters': 189, ...}
+            {'letters': 189, 'characters': 196, 'words': 42, 'sentences': 3}
         """
-        return {prop: len(getattr(self, prop)) for prop in self.__class__.properties}
+        return {prop: len(getattr(self, prop)) for prop in self.properties}
 
     def stats_full(self) -> dict[str, int]:
-        """Get a comprehensive dictionary of statistics including unique counts.
-
-        Returns:
-            Dictionary containing counts for properties, unique properties,
-            and count properties (frequency counts).
+        """Get the statistics from `stats`, with the unique count of each property.
 
         Examples:
             >>> text.stats_full()
-            {'words': 42, 'unique_words': 35, 'word_count': {...}, ...}
+            {'words': 42, ..., 'unique_words': 35, ...}
         """
         return {
-            prop: len(getattr(self, prop))
-            for prop in [
-                *self.__class__.properties,
-                *["unique_" + u for u in self.__class__.properties],
-                *[c[:-1] + "_count" for c in self.__class__.properties],
-                # TODO: I think this getting the length of unique props and
-                #  the length of the Counter for each prop is functionally
-                #  equivilant, so maybe one of these can be removed?
-            ]
+            **self.stats(),
+            **{
+                f"unique_{prop}": len(getattr(self, f"unique_{prop}"))
+                for prop in self.properties
+            },
         }
-
-    def __add_unique_properties(self):
-        def make_getter(value):
-            return lambda self: set(getattr(self, value))
-
-        for prop in self.__class__.properties:
-            setattr(self.__class__, "unique_" + prop, property(make_getter(prop)))
-
-    def __add_count_properties(self):
-        def make_getter(value):
-            return lambda self: collections.Counter(getattr(self, value))
-
-        for prop in self.__class__.properties:
-            count_name = prop[:-1] if prop.endswith("s") else prop
-            setattr(self.__class__, count_name + "_count", property(make_getter(prop)))
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, (str, self.__class__)):

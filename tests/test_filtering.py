@@ -118,3 +118,31 @@ def test_sentences_ends_with_you():
     sentences = text.filter(core.Sentence.text.endswith("you."))
 
     assert sentences == ["I am anxiously expecting you."]
+
+
+def test_words_inequality():
+    text = core.Text("one two one")
+
+    assert text.filter(core.Word.text != "one") == ["two"]
+
+
+def test_filter_by_property():
+    text = core.Text("one 2 three")
+
+    assert text.filter(core.Word.length) == ["one", "three"]
+
+
+def test_filter_by_derived_property():
+    text = core.Text("One two. Three.")
+
+    assert text.filter(core.Sentence.word_count == 1) == ["Three."]
+
+
+def test_sentences_of_a_sentence():
+    with pytest.raises(TypeError, match="Sentence has no sentences"):
+        core.Sentence("One two.").filter(core.Sentence.length > 1)
+
+
+def test_words_have_no_setter():
+    with pytest.raises(AttributeError, match="can't set attribute 'words'"):
+        core.Text("One").words = []

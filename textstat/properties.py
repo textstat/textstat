@@ -1,99 +1,97 @@
+"""Descriptors that give text classes their countable and filterable properties."""
+
 from __future__ import annotations
-
-from typing import TYPE_CHECKING, Callable, Type
-
-if TYPE_CHECKING:  # pragma: no cover
-    from textstat.core.mixins.stats import Stats
-
 
 import operator
 from dataclasses import dataclass
+from typing import Any, Callable
 
 
 @dataclass
 class Comparison:
-    objtype: Type
+    """A condition on a property, such as `Word.length > 6`. Used by `filter`."""
+
+    objtype: type
     property_name: str
-    operation: Callable[[object, object], bool]
+    operation: Callable[[Any, Any], bool]
     other: object
 
     @property
-    def type_name(self):
-        return f"{self.objtype.__name__.lower()}s"
+    def collection(self) -> str:
+        """The name of the property that holds the objects to compare."""
+        return self.objtype.collection
 
-    def compare(self, item):
+    def compare(self, item: object) -> bool:
         return self.operation(getattr(item, self.property_name), self.other)
 
 
-def make_comparable(name: str, objtype):
-    class Comparable:
-        """An object that can be 'compared' to"""
+class Comparable:
+    """What a filterable property returns when it is accessed on a class.
 
-        def __init__(self, prop_name: str):
-            self.prop_name = prop_name
+    Comparing it to a value makes a `Comparison`, instead of a bool.
+    """
 
-        def __eq__(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, operator.eq, other)
+    def __init__(self, prop_name: str, objtype: type):
+        self.prop_name = prop_name
+        self.objtype = objtype
 
-        def __lt__(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, operator.lt, other)
+    def _comparison(self, operation: Callable, other: object) -> Comparison:
+        return Comparison(self.objtype, self.prop_name, operation, other)
 
-        def __gt__(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, operator.gt, other)
+    def __eq__(self, other: object) -> Comparison:  # type: ignore[override]
+        return self._comparison(operator.eq, other)
 
-        def __le__(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, operator.le, other)
+    def __ne__(self, other: object) -> Comparison:  # type: ignore[override]
+        return self._comparison(operator.ne, other)
 
-        def __ge__(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, operator.ge, other)
+    def __lt__(self, other: object) -> Comparison:
+        return self._comparison(operator.lt, other)
 
-        def contains(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, operator.contains, other)
+    def __gt__(self, other: object) -> Comparison:
+        return self._comparison(operator.gt, other)
 
-        def startswith(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, str.startswith, other)
+    def __le__(self, other: object) -> Comparison:
+        return self._comparison(operator.le, other)
 
-        def endswith(self, other: object) -> Comparison:
-            return Comparison(objtype, self.prop_name, str.endswith, other)
+    def __ge__(self, other: object) -> Comparison:
+        return self._comparison(operator.ge, other)
 
-    return Comparable(name)
+    def contains(self, other: object) -> Comparison:
+        return self._comparison(operator.contains, other)
+
+    def startswith(self, other: str) -> Comparison:
+        return self._comparison(str.startswith, other)
+
+    def endswith(self, other: str) -> Comparison:
+        return self._comparison(str.endswith, other)
 
 
 class _textstatproperty:
     def __init__(self, fget: Callable) -> None:
         self.fget = fget
-        self.owner_class: Type["Stats"] | None = None
+        self.__doc__ = fget.__doc__
+
+    @property
+    def prop_name(self) -> str:
+        return self.fget.__name__
 
     def __set__(self, obj, value):
-        raise AttributeError(f"can't set attribute '{self.fget.__name__}'")
-
-    def __set_name__(self, owner: Type["Stats"], _: str) -> None:
-        self.owner_class = owner
+        raise AttributeError(f"can't set attribute '{self.prop_name}'")
 
 
 class textproperty(_textstatproperty):
-    def __init__(self, fget: Callable) -> None:
-        super().__init__(fget)
+    """A list of parts of a text, such as its words.
 
-    def __get__(self, obj, objtype=None) -> any:
+    `Stats` adds a `unique_<name>`, `<singular name>_count` and
+    `<singular name>_frequencies` property for each one.
+    """
+
+    def __get__(self, obj, objtype=None) -> Any:
         return self if obj is None else self.fget(obj)
-
-    def __set_name__(self, owner: Type["Stats"], name: str) -> None:
-        super().__set_name__(owner, name)
-
-        if not hasattr(owner, "properties"):
-            owner.properties = []
-
-        if name not in owner.properties:
-            owner.properties.append(name)
 
 
 class filterableproperty(_textstatproperty):
-    def __get__(self, obj, objtype=None) -> any:
-        if obj is not None:
-            return self.fget(obj)
+    """A property that can be used in `filter`, such as `Word.length > 6`."""
 
-        return make_comparable(self.fget.__name__, objtype)
-
-
-class filterabletextproperty(filterableproperty, textproperty): ...
+    def __get__(self, obj, objtype=None) -> Any:
+        return Comparable(self.prop_name, objtype) if obj is None else self.fget(obj)

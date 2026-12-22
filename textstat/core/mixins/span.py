@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+from collections import Counter
 from typing import TYPE_CHECKING
 
 from textstat.core.word import Word
-from textstat.properties import Comparison, textproperty
+from textstat.properties import (
+    Comparable,
+    Comparison,
+    filterableproperty,
+    textproperty,
+)
 
 if TYPE_CHECKING:  # pragma: no cover
     from ..sentence import Sentence
@@ -18,20 +24,45 @@ class Span:
 
     word_class = Word
 
+    word_count: int
+    word_frequencies: Counter[Word]
+    unique_words: set[Word]
+
     @textproperty
     def words(self) -> list[Word]:
-        """A list of all words found in this span.
+        """A list of all words found in this span, as `word_class` objects."""
+        return [self.word_class(word) for word in self.word_class.find_all(self.text)]
 
-        Words are extracted using the word_class regex pattern.
+    @filterableproperty
+    def syllables(self) -> int:
+        """The total number of syllables in all words.
 
-        Returns:
-            List of Word objects found in the text.
+        Raises:
+            NotImplementedError: If `word_class` has no syllable counter.
         """
-        return [
-            self.word_class(word) for word in self.word_class.regex.findall(self.text)
-        ]
+        return sum(word.syllables for word in self.words)
 
-    def filter(self, comp: Comparison) -> list[Word | Sentence]:
+    @property
+    def long_words(self) -> list[Word]:
+        """Words with more than six letters."""
+        return self.filter(Word.length > 6)
+
+    @property
+    def miniwords(self) -> list[Word]:
+        """Words with three letters or fewer."""
+        return self.filter(Word.length <= 3)
+
+    @property
+    def monosyllables(self) -> list[Word]:
+        """Words with one syllable."""
+        return self.filter(Word.syllables == 1)
+
+    @property
+    def polysyllables(self) -> list[Word]:
+        """Words with three or more syllables."""
+        return self.filter(Word.syllables >= 3)
+
+    def filter(self, comp: Comparison | Comparable) -> list[Word | Sentence]:
         """Filter words or sentences based on a comparison condition.
 
         This method allows filtering using property comparisons, such as
@@ -39,8 +70,9 @@ class Span:
         specific lengths.
 
         Args:
-            comp: A Comparison object created by using comparison operators
-                on property objects (e.g., Word.syllables >= 3).
+            comp: A comparison made from a class property (e.g.
+                Word.syllables >= 3), or the property itself to find the items
+                for which it is true (e.g. Word.is_difficult).
 
         Returns:
             List of Word or Sentence objects that match the comparison.
@@ -50,7 +82,13 @@ class Span:
             >>> text.filter(Word.length > 6)  # Words longer than 6 letters
             >>> text.filter(Sentence.length < 5)  # Short sentences
         """
-        return [item for item in getattr(self, comp.type_name) if comp.compare(item)]
+        if isinstance(comp, Comparable):
+            comp = comp._comparison(lambda value, _: bool(value), None)
+
+        if not hasattr(self, comp.collection):
+            raise TypeError(f"A {type(self).__name__} has no {comp.collection}")
+
+        return [item for item in getattr(self, comp.collection) if comp.compare(item)]
 
     def __iter__(self):
         return iter(self.words)

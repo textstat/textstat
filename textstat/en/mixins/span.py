@@ -2,20 +2,31 @@ from __future__ import annotations
 
 from textstat.citation import JournalSource, citeable
 from textstat.en.word import Word
-from textstat.properties import filterableproperty
 
 
 class Span:
-    """English-specific span mixin providing reading time and syllable counting.
-
-    This mixin extends the base Span class with English-specific properties
-    such as estimated reading time and syllable counts.
-    """
+    """English-specific properties of sentences and texts."""
 
     word_class = Word
 
+    @property
+    def difficult_words(self) -> list[Word]:
+        """Words that are unfamiliar, according to Dale and Chall.
+
+        See `Word.is_difficult`.
+        """
+        return self.filter(Word.is_difficult)
+
+    @property
+    def complex_words(self) -> list[Word]:
+        """Words that are complex, according to Gunning.
+
+        See `Word.is_complex`.
+        """
+        return self.filter(Word.is_complex)
+
     @citeable(
-        authors=["Demberg, Vera", "Frank Keller"],
+        authors=["Demberg, Vera", "Keller, Frank"],
         title="Data from eye-tracking corpora as evidence for theories of syntactic processing complexity",
         year=2008,
         source=JournalSource(name="Cognition", volume=109, issue=2, pages="193-210"),
@@ -65,26 +76,8 @@ class Span:
         total += len(self.letters) * character_ms
         total += sum(
             frequent_word_ms * frequency
-            for frequency in self.word_count.values()
+            for frequency in self.word_frequencies.values()
             if frequency > 1
         )
 
         return total
-
-    @filterableproperty
-    def syllables(self):
-        """The total number of syllables in all words.
-
-        Sums the syllable counts from all words in this span.
-        Syllable counting uses CMU Pronouncing Dictionary when available,
-        falling back to algorithmic estimation.
-
-        Returns:
-            Total count of syllables.
-
-        Examples:
-            >>> text = Text("Hello world")
-            >>> text.syllables
-            3
-        """
-        return sum(word.syllables for word in self.words)

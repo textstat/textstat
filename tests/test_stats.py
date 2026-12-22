@@ -31,8 +31,6 @@ def test_full_stats_output():
     assert text.stats_full() == {
         "characters": 12,
         "letters": 11,
-        "character_count": 7,
-        "letter_count": 6,
         "unique_characters": 7,
         "unique_letters": 6,
     }
@@ -42,8 +40,28 @@ def test_full_stats_output():
     assert text.stats_full() == {
         "characters": 10,
         "letters": 10,
-        "character_count": 1,
-        "letter_count": 1,
         "unique_characters": 1,
         "unique_letters": 1,
     }
+
+
+def test_derived_properties():
+    text = Text("aab")
+
+    assert text.letter_count == 3
+    assert text.letter_frequencies == {"a": 2, "b": 1}
+    assert text.unique_letters == {"a", "b"}
+
+
+def test_avg_with_names_and_properties():
+    text = Text("ab?")
+
+    assert text.avg("letters", per="characters") == 2 / 3
+    assert text.avg(Text.letters, per=Text.characters) == 2 / 3
+    assert text.avg("letters") == 2
+    assert Text("").avg("letters", per="characters") == 0
+
+
+def test_avg_of_unknown_attribute():
+    with pytest.raises(AttributeError, match="'wrods'.*letters"):
+        Text("ab").avg("wrods")

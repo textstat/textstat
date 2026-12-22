@@ -1,0 +1,25 @@
+text = """
+The quick brown fox jumps over the lazy dog.
+"""
+
+[meta]
+title = "The quick brown fox"
+
+[statistics]
+words = 9
+letters = 35
+characters = 36
+sentences = 1
+syllables = 11
+monosyllables = 7
+polysyllables = 0
+long_words = 0
+miniwords = 4
+difficult_words = 0
+complex_words = 0
+first_100_words_sentences = 1
+first_100_words_polysyllables = 0
+
+[syllables]
+over = 2
+lazy = 2
