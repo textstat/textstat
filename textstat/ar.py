@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
+from typing import ClassVar
 
 from textstat import core
 from textstat.citation import JournalSource, citeable
+from textstat.core.syllables import SyllableCounter
 from textstat.formula import formula
 from textstat.properties import filterableproperty
 
@@ -43,7 +45,7 @@ class Word(core.Word):
         syllable_counter: Counts syllables from diacritics, as OSMAN does.
     """
 
-    syllable_counter = staticmethod(count_syllables)
+    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(count_syllables)
 
     @filterableproperty
     def is_complex(self) -> bool:

@@ -18,6 +18,7 @@ A rewrite. See the [migration guide](docs/migration.md) for changes since 0.7.
 - Every part can be replaced by subclassing
 - `Text.from_example`, an English text to try the library with
 - `textstat.__version__`
+- Type annotations, for editors and type checkers
 
 ### Deprecated
 

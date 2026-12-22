@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
 from typing import ClassVar
 
 from textstat.core.mixins.stats import Stats
+from textstat.core.syllables import SyllableCounter
 from textstat.properties import filterableproperty
 
 _LETTER = r"[^\W\d_]"
@@ -38,7 +38,7 @@ class Word(Stats):
         rf"{_ACRONYM}|\d+(?:[.,]\d+)+\w*|{_CHARACTERS}(?:['’ʼ\-‐‑_]{_CHARACTERS})*"
     )
 
-    syllable_counter: ClassVar[Callable[[str], int] | None] = None
+    syllable_counter: ClassVar[SyllableCounter | None] = None
 
     __acronym_regex = re.compile(_ACRONYM)
 

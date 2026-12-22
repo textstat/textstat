@@ -2,13 +2,15 @@
 
 import functools
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Generic, Protocol, TypeVar, cast, overload
 
 from .formatters import get_formatter, list_formatters
 from .metadata import Citation
 
+Result = TypeVar("Result")
 
-class CitableMethod:
+
+class CitableMethod(Generic[Result]):
     """Wrapper for methods with citation metadata.
 
     This descriptor enables dual access patterns:
@@ -26,7 +28,7 @@ class CitableMethod:
 
     def __init__(
         self,
-        func: Callable,
+        func: Callable[..., Result],
         citation: Citation,
         is_property: bool = False,
         instance: Any = None,
@@ -49,7 +51,9 @@ class CitableMethod:
         else:
             return f"<citeable function {self.__qualname__} at {hex(id(self))}>"
 
-    def __get__(self, instance: Any, owner: type | None = None) -> Any:
+    def __get__(
+        self, instance: Any, owner: type | None = None
+    ) -> "CitableMethod[Result]":
         """Descriptor protocol: handle instance vs class access.
 
         args:
@@ -62,13 +66,14 @@ class CitableMethod:
             For class access: a new CitableMethod for citation access
         """
         if instance is not None and self._is_property:
-            return self.func(instance)
+            # `citeable` tells type checkers that properties are `Any`
+            return cast(Any, self.func(instance))
 
         # This object is shared by all instances of the class, so it can't hold
         # the instance itself.
         return type(self)(self.func, self.citation, self._is_property, instance, owner)
 
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+    def __call__(self, *args: Any, **kwargs: Any) -> Result:
         """Call the wrapped function.
 
         Handles four cases:
@@ -128,7 +133,14 @@ class CitableMethod:
         return list_formatters()
 
 
-def citeable(**metadata: Any) -> Callable[[Callable | property], CitableMethod]:
+class _Decorator(Protocol):  # pragma: no cover
+    @overload
+    def __call__(self, target: property, /) -> Any: ...
+    @overload
+    def __call__(self, target: Callable[..., Result], /) -> CitableMethod[Result]: ...
+
+
+def citeable(**metadata: Any) -> _Decorator:
     """Decorator to add citation metadata to a method.
 
     This decorator wraps a method with citation information, allowing users to:
@@ -178,7 +190,7 @@ def citeable(**metadata: Any) -> Callable[[Callable | property], CitableMethod]:
         ```
     """
 
-    def decorator(target: Callable | property) -> CitableMethod:
+    def decorator(target: Callable | property, /) -> Any:
         """Inner decorator that creates CitableMethod wrapper.
 
         Args:

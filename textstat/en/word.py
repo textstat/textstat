@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import re
+from typing import ClassVar
 
 from textstat import core
+from textstat.core.syllables import SyllableCounter
 from textstat.core.wordlist import load_words
 from textstat.en import syllables
 from textstat.properties import filterableproperty
@@ -75,7 +77,7 @@ class Word(core.Word):
             estimates the syllables of other words.
     """
 
-    syllable_counter = staticmethod(syllables.count)
+    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(syllables.count)
 
     @filterableproperty
     def is_difficult(self) -> bool:

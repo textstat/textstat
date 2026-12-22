@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
+from typing import ClassVar
 
 from textstat import core
 from textstat.citation import JournalSource, citeable
-from textstat.core.syllables import count_nuclei
+from textstat.core.syllables import SyllableCounter, count_nuclei
 from textstat.formula import formula
 
 __all__ = ["Sentence", "Text", "Word"]
@@ -41,7 +42,7 @@ class Word(core.Word):
         syllable_counter: Counts groups of vowels, without a silent final "e".
     """
 
-    syllable_counter = staticmethod(count_syllables)
+    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(count_syllables)
 
 
 class Sentence(core.Sentence):

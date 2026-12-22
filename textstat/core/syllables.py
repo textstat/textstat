@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from typing import Protocol
 
 
-def count_nuclei(pattern: str) -> Callable[[str], int]:
+class SyllableCounter(Protocol):  # pragma: no cover
+    """What `Word.syllable_counter` can be: any function of a string that gives an int."""
+
+    def __call__(self, word: str, /) -> int: ...
+
+
+def count_nuclei(pattern: str) -> SyllableCounter:
     """Make a syllable counter from a pattern that matches one syllable nucleus.
 
     A nucleus is the vowel or diphthong at the centre of a syllable. For a language

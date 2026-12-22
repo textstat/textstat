@@ -170,6 +170,7 @@ class TestCitableMethod:
         assert citation.authors == ["Flesch, R."]
         assert citation.title == "A new readability yardstick"
         assert citation.year == 1948
+        assert isinstance(citation.source, JournalSource)
         assert citation.source.name == "Journal of Applied Psychology"
         assert citation.source.volume == 32
         assert citation.source.issue == 3

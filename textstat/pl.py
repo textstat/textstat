@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from textstat import core
 from textstat.citation import JournalSource, citeable
-from textstat.core.syllables import count_nuclei
+from textstat.core.syllables import SyllableCounter, count_nuclei
 from textstat.formula import formula
 
 __all__ = ["Sentence", "Text", "Word"]
@@ -18,7 +20,7 @@ class Word(core.Word):
             the consonant.
     """
 
-    syllable_counter = staticmethod(
+    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(
         count_nuclei("(?<!n)au|eu|i(?![aąeęoóu])|[aąeęoóuy]")
     )
 

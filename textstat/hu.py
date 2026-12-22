@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from textstat import core
-from textstat.core.syllables import count_nuclei
+from textstat.core.syllables import SyllableCounter, count_nuclei
 from textstat.formula import formula
 
 __all__ = ["Sentence", "Text", "Word"]
@@ -16,7 +18,9 @@ class Word(core.Word):
         syllable_counter: Counts vowels.
     """
 
-    syllable_counter = staticmethod(count_nuclei("[aáeéiíoóöőuúüű]"))
+    syllable_counter: ClassVar[SyllableCounter | None] = staticmethod(
+        count_nuclei("[aáeéiíoóöőuúüű]")
+    )
 
 
 class Sentence(core.Sentence):
