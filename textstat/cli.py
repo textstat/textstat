@@ -7,8 +7,8 @@ import importlib
 import json
 import sys
 import warnings
-from importlib.metadata import version
 
+import textstat
 from textstat import languages
 from textstat.citation import list_formatters
 from textstat.core import Text
@@ -53,7 +53,7 @@ def _parser() -> argparse.ArgumentParser:
         f"One of: {', '.join(list_formatters())} (default: harvard)",
     )
     parser.add_argument(
-        "--version", action="version", version=f"textstat {version('textstat')}"
+        "--version", action="version", version=f"textstat {textstat.__version__}"
     )
     return parser
 

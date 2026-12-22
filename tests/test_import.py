@@ -42,24 +42,7 @@ def test_star_import_and_dir():
     assert {"Text", "es"} <= {*dir(textstat)}
 
 
-@pytest.mark.parametrize(
-    "name,hint",
-    [
-        ("flesch_reading_ease", "textstat.Text(...).flesch_reading_ease()"),
-        ("sentence_count", "textstat.Text(...).sentence_count`"),
-        ("smog_index", "textstat.Text(...).smog()"),
-        ("set_lang", "textstat.es.Text(...)"),
-        ("osman", "textstat.ar.Text(...).osman()"),
-    ],
-)
-def test_functions_of_old_versions_point_to_the_new_ones(name, hint):
-    with pytest.raises(AttributeError) as error:
-        getattr(textstat, name)
-
-    assert hint in str(error.value)
-
-
-def test_unknown_attribute_has_no_hint():
+def test_unknown_attribute():
     with pytest.raises(AttributeError, match="has no attribute 'foo'$"):
         textstat.foo
 
@@ -77,3 +60,7 @@ def test_scores():
     assert [*text.scores()] == text.formulas()
     assert text.scores()["lix"] == text.lix()
     assert text.scores(rounding=1)["lix"] == round(text.lix(), 1)
+
+
+def test_version():
+    assert textstat.__version__.startswith("1.")

@@ -18,8 +18,15 @@ text.flesch_reading_ease()
 text.word_count
 ```
 
-The old functions are gone. Using one raises an `AttributeError` that says what to use
-instead. Python 3.10 or newer is required. There are no dependencies anymore, so NLTK and
+The old functions still work, and so does `from textstat import textstat`. They give a
+`DeprecationWarning` that says what to use instead, and will be removed in version 2.0. They
+take the same arguments, but count and calculate like 1.0, so
+[scores are different](#scores-that-are-different).
+
+Python only shows a `DeprecationWarning` for code in `__main__` and in tests. To see all of
+them, use `python -W default::DeprecationWarning`.
+
+Python 3.10 or newer is required. There are no dependencies anymore, so NLTK and
 its download of CMUdict are no longer needed.
 
 ## Settings
@@ -28,7 +35,7 @@ its download of CMUdict are no longer needed.
 | --- | --- |
 | `textstat.set_lang("es")` | `textstat.es.Text(my_string)` |
 | `textstat.set_rounding_points(1)` | `text.flesch_reading_ease(rounding=1)`, `text.scores(rounding=1)` |
-| `textstat.set_rm_apostrophe(...)` | Removed. Apostrophes are part of a word |
+| `textstat.set_rm_apostrophe(...)` | Not needed. Apostrophes are part of a word. The old function only affects `remove_punctuation` |
 
 Scores are not rounded unless you ask for it.
 
@@ -54,6 +61,8 @@ Scores are not rounded unless you ask for it.
 | `text_standard(s, float_output=True)` | `text.text_standard()` |
 | `wiener_sachtextformel(s, variant)` | `textstat.de.Text(s).wiener_sachtextformel(variant)` |
 
+`textstat.__version__` is now a string, such as `"1.0.0"`, instead of a tuple.
+
 If you used an alpha version of 1.0: `text.word_count` is now a number. The `Counter` is
 `text.word_frequencies`.
 
@@ -71,7 +80,7 @@ Larger differences:
 
 | Formula | Change |
 | --- | --- |
-| `reading_time` | In **milliseconds**, and no longer seconds. It uses the complete model of Demberg and Keller, and not only its 14.69 ms per character, so times are about five times longer and more realistic. English only |
+| `reading_time` | `text.reading_time` is in **milliseconds**. The old function still returns seconds. It uses the complete model of Demberg and Keller, and not only its 14.69 ms per character, so times are about five times longer and more realistic. English only |
 | `dale_chall_readability_score` | Regular inflections of easy words ("cats", "walked") are no longer difficult, so scores are lower |
 | `spache_readability` | Uses Dale's list of 769 easy words, as published, instead of the Dale-Chall list of 3,000. Scores are higher |
 | `gunning_fog` | Follows Gunning's definition of complex words. In 0.7, words on the Dale-Chall list were never complex |
@@ -85,7 +94,11 @@ Larger differences:
 
 In 0.7, any formula could be used after any `set_lang`. If the language had no
 coefficients, the English ones were used. Now a language only has the formulas that were
-made for it. See [formulas.md](formulas.md).
+made for it. See [formulas.md](formulas.md). The old functions still use the English formula,
+with a warning.
+
+`set_lang` raises a `ValueError` for a language that isn't in `textstat.languages`. In 0.7,
+other languages that Pyphen has were also accepted.
 
 `textstat.es.Text(...).flesch_reading_ease()` still works, and is the same as
 `fernandez_huerta()`.

@@ -16,6 +16,12 @@ A rewrite. See the [migration guide](docs/migration.md) for changes since 0.7.
 - `new_dale_chall_readability_score`, the formula of 1995
 - A command line interface
 - Every part can be replaced by subclassing
+- `textstat.__version__`
+
+### Deprecated
+
+- The functions of 0.7, such as `textstat.flesch_reading_ease(text)`. They still work, and
+  warn with what to use instead
 
 ### Changed since 1.0.0-alpha.1
 
