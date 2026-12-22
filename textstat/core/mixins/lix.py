@@ -1,10 +1,17 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from textstat.citation import BookSource, JournalSource, citeable
 from textstat.formula import formula
 
+if TYPE_CHECKING:  # pragma: no cover
+    from .stats import Stats as _Base
+else:
+    _Base = object
 
-class Lix:
+
+class Lix(_Base):
     """The LIX and RIX formulas, for a language's Text class to opt in to.
 
     They only use word and sentence length, and were designed to compare texts

@@ -164,7 +164,7 @@ class TestCitationFormatterABC:
     def test_citation_formatter_is_abstract(self):
         """CitationFormatter should not be directly instantiable."""
         with pytest.raises(TypeError):
-            CitationFormatter()
+            CitationFormatter()  # ty: ignore[abstract-class-instantiation]
 
     def test_citation_formatter_requires_format_method(self):
         """Subclass must implement format method."""
@@ -174,7 +174,7 @@ class TestCitationFormatterABC:
                 return authors[0] if authors else ""
 
         with pytest.raises(TypeError):
-            IncompleteFormatter()
+            IncompleteFormatter()  # ty: ignore[abstract-class-instantiation]
 
     def test_citation_formatter_requires_format_author_method(self):
         """Subclass must implement format_author method."""
@@ -184,7 +184,7 @@ class TestCitationFormatterABC:
                 return "test"
 
         with pytest.raises(TypeError):
-            IncompleteFormatter()
+            IncompleteFormatter()  # ty: ignore[abstract-class-instantiation]
 
     def test_complete_formatter_can_be_instantiated(self):
         """Complete implementation should be instantiable."""

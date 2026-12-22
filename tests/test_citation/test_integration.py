@@ -172,13 +172,7 @@ class TestTextCitationUseCases:
     def test_compare_citation_styles(self):
         """Should be able to compare different citation styles."""
         styles = ["harvard", "apa", "mla", "chicago", "bibtex"]
-        citations = {}
-
-        for style in styles:
-            try:
-                citations[style] = Text.flesch_reading_ease.cite(style)
-            except (AttributeError, ValueError):
-                pytest.skip(f"Style {style} not yet implemented")
+        citations = {style: Text.flesch_reading_ease.cite(style) for style in styles}
 
         # All should be strings
         assert all(isinstance(c, str) for c in citations.values())

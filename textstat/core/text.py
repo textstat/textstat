@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from collections import Counter
 from os import PathLike
-from typing import Protocol
+from typing import Protocol, Self, cast, runtime_checkable
 
 from textstat.core import mixins
 from textstat.core.sentence import Sentence
 from textstat.core.word import Word
-from textstat.properties import textproperty
+from textstat.properties import filterableproperty, textproperty
 
 
+@runtime_checkable
 class _Readable(Protocol):  # pragma: no cover
     def read(self) -> str: ...
 
@@ -27,18 +28,18 @@ class Text(mixins.Stats, mixins.Span):
             the text use it too, so a subclass only has to set it here.
     """
 
-    sentence_class = Sentence
-    word_class = Word
+    sentence_class: type[Sentence] = Sentence
+    word_class: type[Word] = Word
 
-    sentence_count: int
-    sentence_frequencies: Counter[Sentence]
-    unique_sentences: set[Sentence]
+    sentence_count: filterableproperty[int]
+    sentence_frequencies: filterableproperty[Counter[Sentence]]
+    unique_sentences: filterableproperty[set[Sentence]]
 
     def __init_subclass__(cls, **kwargs) -> None:
         super().__init_subclass__(**kwargs)
 
         if cls.sentence_class.word_class is not cls.word_class:
-            cls.sentence_class = type(
+            sentence_class = type(
                 cls.sentence_class.__name__,
                 (cls.sentence_class,),
                 {
@@ -47,6 +48,7 @@ class Text(mixins.Stats, mixins.Span):
                     "word_class": cls.word_class,
                 },
             )
+            cls.sentence_class = cast(type[Sentence], sentence_class)
 
     @classmethod
     def formulas(cls) -> list[str]:
@@ -77,7 +79,7 @@ class Text(mixins.Stats, mixins.Span):
         }
 
     @classmethod
-    def load(cls, file_or_path: _Readable | str | PathLike) -> Text:
+    def load(cls, file_or_path: _Readable | str | PathLike) -> Self:
         """Load text from a file or file-like object.
 
         Args:
@@ -96,11 +98,11 @@ class Text(mixins.Stats, mixins.Span):
             >>> with open("file.txt") as f:
             ...     text = Text.load(f)
         """
-        if hasattr(file_or_path, "read"):
-            text: str = file_or_path.read()
+        if isinstance(file_or_path, _Readable):
+            text = file_or_path.read()
         else:
             with open(file_or_path, "r", encoding="utf-8-sig") as f:
-                text: str = f.read()
+                text = f.read()
 
         return cls(text)
 

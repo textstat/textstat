@@ -8,6 +8,7 @@ from textstat import core, en
 from textstat.citation import citeable
 from textstat.core.mixins import Lix
 from textstat.core.syllables import count_nuclei
+from textstat.en import mixins
 from textstat.formula import formula
 
 
@@ -97,10 +98,10 @@ def test_new_language():
 
 
 def test_mixin_order_does_not_matter():
-    class One(en.mixins.Span, core.Text):
+    class One(mixins.Span, core.Text):
         word_class = en.Word
 
-    class Two(core.Text, en.mixins.Span):
+    class Two(core.Text, mixins.Span):
         word_class = en.Word
 
     text = "The enchantress. Hello."
@@ -118,7 +119,7 @@ def test_core_has_no_syllable_counter():
 def test_custom_property_is_not_replaced():
     class Text(core.Text):
         @property
-        def word_count(self):
+        def word_count(self):  # ty: ignore[incompatible-property-override]
             return "mine"
 
     assert Text("one two").word_count == "mine"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
+from typing import Any, cast
 
 
 def formula(func: Callable[..., float]) -> Callable[..., float]:
@@ -36,5 +37,5 @@ def formula(func: Callable[..., float]) -> Callable[..., float]:
         score = func(self, *args, **kwargs) if self.words else 0.0
         return score if rounding is None else round(score, rounding)
 
-    wrapper.is_formula = True
+    cast(Any, wrapper).is_formula = True
     return wrapper

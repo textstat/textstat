@@ -1,5 +1,7 @@
 """Tests for Citation metadata dataclass."""
 
+from typing import Any
+
 import pytest
 
 from textstat.citation import Citation
@@ -33,6 +35,7 @@ class TestCitationDataclass:
         assert citation.authors == ["Flesch, R."]
         assert citation.title == "A new readability yardstick"
         assert citation.year == 1948
+        assert isinstance(citation.source, JournalSource)
         assert citation.source.name == "Journal of Applied Psychology"
         assert citation.source.volume == 32
         assert citation.source.issue == 3
@@ -48,6 +51,7 @@ class TestCitationDataclass:
             year=1952,
             source=source,
         )
+        assert isinstance(citation.source, BookSource)
         assert citation.source.publisher == "McGraw-Hill"
         assert citation.source.isbn == "978-0070252066"
 
@@ -60,6 +64,7 @@ class TestCitationDataclass:
             year=1969,
             source=source,
         )
+        assert isinstance(citation.source, WebSource)
         assert citation.source.url == "https://example.com"
         assert citation.source.accessed == "2024-01-15"
 
@@ -101,6 +106,7 @@ class TestCitationDataclass:
         assert citation.authors == ["Flesch, R."]
         assert citation.title == "A new readability yardstick"
         assert citation.year == 1948
+        assert isinstance(citation.source, JournalSource)
         assert citation.source.name == "Journal of Applied Psychology"
 
     def test_citation_round_trip(self):
@@ -122,6 +128,8 @@ class TestCitationDataclass:
         assert restored.authors == original.authors
         assert restored.title == original.title
         assert restored.year == original.year
+        assert isinstance(restored.source, JournalSource)
+        assert isinstance(original.source, JournalSource)
         assert restored.source.name == original.source.name
         assert restored.source.volume == original.source.volume
 
@@ -162,13 +170,13 @@ class TestCitationDataclass:
     def test_citation_missing_required_fields(self):
         """Citation should require authors, title, and year."""
         with pytest.raises(TypeError):
-            Citation(title="A new readability yardstick", year=1948)
+            Citation(title="A new readability yardstick", year=1948)  # ty: ignore[missing-argument]
 
         with pytest.raises(TypeError):
-            Citation(authors=["Flesch, R."], year=1948)
+            Citation(authors=["Flesch, R."], year=1948)  # ty: ignore[missing-argument]
 
         with pytest.raises(TypeError):
-            Citation(authors=["Flesch, R."], title="A new readability yardstick")
+            Citation(authors=["Flesch, R."], title="A new readability yardstick")  # ty: ignore[missing-argument]
 
     def test_citation_volume_can_be_string_or_int(self):
         """Citation volume should accept both string and int."""
@@ -186,7 +194,9 @@ class TestCitationDataclass:
             year=1948,
             source=source2,
         )
+        assert isinstance(citation1.source, JournalSource)
         assert citation1.source.volume == 32
+        assert isinstance(citation2.source, JournalSource)
         assert citation2.source.volume == "32"
 
     def test_citation_issue_can_be_string_or_int(self):
@@ -205,12 +215,14 @@ class TestCitationDataclass:
             year=1948,
             source=source2,
         )
+        assert isinstance(citation1.source, JournalSource)
         assert citation1.source.issue == 3
+        assert isinstance(citation2.source, JournalSource)
         assert citation2.source.issue == "3"
 
     def test_citation_url(self):
         """url should link to the DOI, or else to the web source."""
-        work = {"authors": ["A"], "title": "T", "year": 2000}
+        work: dict[str, Any] = {"authors": ["A"], "title": "T", "year": 2000}
         web = WebSource(url="https://example.com")
 
         assert Citation(**work).url is None

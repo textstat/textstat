@@ -1,18 +1,15 @@
 from __future__ import annotations
 
 from collections import Counter
-from typing import TYPE_CHECKING
 
 from textstat.core.word import Word
 from textstat.properties import (
     Comparable,
     Comparison,
+    Item,
     filterableproperty,
     textproperty,
 )
-
-if TYPE_CHECKING:  # pragma: no cover
-    from ..sentence import Sentence
 
 
 class Span:
@@ -22,11 +19,13 @@ class Span:
     including the ability to extract words and filter them based on properties.
     """
 
-    word_class = Word
+    word_class: type[Word] = Word
 
-    word_count: int
-    word_frequencies: Counter[Word]
-    unique_words: set[Word]
+    # From `Stats`
+    text: filterableproperty[str]
+    word_count: filterableproperty[int]
+    word_frequencies: filterableproperty[Counter[Word]]
+    unique_words: filterableproperty[set[Word]]
 
     @textproperty
     def words(self) -> list[Word]:
@@ -62,7 +61,7 @@ class Span:
         """Words with three or more syllables."""
         return self.filter(Word.syllables >= 3)
 
-    def filter(self, comp: Comparison | Comparable) -> list[Word | Sentence]:
+    def filter(self, comp: Comparison[Item] | Comparable[Item]) -> list[Item]:
         """Filter words or sentences based on a comparison condition.
 
         This method allows filtering using property comparisons, such as

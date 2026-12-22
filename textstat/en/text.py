@@ -4,6 +4,7 @@ import warnings
 from collections import Counter
 from importlib import resources
 from math import ceil, floor, sqrt
+from typing import TYPE_CHECKING, Self
 
 from textstat import core
 from textstat.citation import citeable
@@ -12,6 +13,9 @@ from textstat.en import mixins
 from textstat.en.sentence import Sentence
 from textstat.en.word import Word
 from textstat.formula import formula
+
+if TYPE_CHECKING:  # pragma: no cover
+    from textstat.properties import textproperty
 
 
 class Text(mixins.Span, core.mixins.Lix, core.Text):
@@ -29,8 +33,13 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
     sentence_class = Sentence
     word_class = Word
 
+    if TYPE_CHECKING:  # pragma: no cover
+        # The sentences of `sentence_class`, for type checkers
+        @textproperty
+        def sentences(self) -> list[Sentence]: ...  # ty: ignore[incompatible-attribute-override]
+
     @classmethod
-    def from_example(cls) -> Text:
+    def from_example(cls) -> Self:
         """Load an example, to try textstat without a text of your own.
 
         It is the start of Alice's Adventures in Wonderland, by Lewis Carroll.

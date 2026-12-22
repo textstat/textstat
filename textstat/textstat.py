@@ -14,10 +14,10 @@ import importlib
 import re
 import warnings
 from collections.abc import Callable
-from typing import Any
+from types import FunctionType
+from typing import Any, cast
 
 from textstat import en, languages
-from textstat.core import Text as CoreText
 from textstat.core import Word
 
 
@@ -28,12 +28,14 @@ def _deprecated(replacement: str) -> Callable[[Callable], Callable]:
     """
 
     def decorator(method: Callable) -> Callable:
+        name = cast(FunctionType, method).__name__
+
         @functools.wraps(method)
         def wrapper(self, *args, **kwargs):
             language = "" if self._lang == "en" else f"{self._lang}."
             instead = replacement.format(text=f"textstat.{language}Text(text)")
             warnings.warn(
-                f"textstat.{method.__name__}() is deprecated, and will be removed in "
+                f"textstat.{name}() is deprecated, and will be removed in "
                 f"version 2.0. Use {instead} instead.",
                 DeprecationWarning,
                 stacklevel=2,
@@ -358,7 +360,7 @@ class textstatistics:
         return self._score(text, "osman", lang="ar")
 
     @staticmethod
-    def _arabic(text: str) -> CoreText:
+    def _arabic(text: str) -> Any:
         return importlib.import_module("textstat.ar").Text(text)
 
     @_deprecated("textstat.ar.Text(text).syllables")

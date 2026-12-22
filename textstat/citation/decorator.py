@@ -20,6 +20,10 @@ class CitableMethod:
         citation: Citation metadata for this method
     """
 
+    # Copied from the function
+    __name__: str
+    __qualname__: str
+
     def __init__(
         self,
         func: Callable,
@@ -85,7 +89,7 @@ class CitableMethod:
             else:
                 # Called without proper instance - this is an error
                 raise TypeError(
-                    f"{self.owner.__name__}.{self.func.__name__}() missing required "
+                    f"{self.owner.__name__}.{self.__name__}() missing required "
                     f"positional argument: 'self' (must be called on an instance)"
                 )
         else:
@@ -124,7 +128,7 @@ class CitableMethod:
         return list_formatters()
 
 
-def citeable(**metadata: Any) -> Callable[[Callable], CitableMethod]:
+def citeable(**metadata: Any) -> Callable[[Callable | property], CitableMethod]:
     """Decorator to add citation metadata to a method.
 
     This decorator wraps a method with citation information, allowing users to:
@@ -183,12 +187,12 @@ def citeable(**metadata: Any) -> Callable[[Callable], CitableMethod]:
         Returns:
             CitableMethod wrapper around the function.
         """
-        if is_property := isinstance(target, property):
-            target = target.fget
+        is_property = isinstance(target, property)
+        func = target.fget if isinstance(target, property) else target
 
-        if not callable(target):
-            raise TypeError(f"Cannot decorate {type(target).__name__}: not callable")
+        if not callable(func):
+            raise TypeError(f"Cannot decorate {type(func).__name__}: not callable")
 
-        return CitableMethod(target, Citation(**metadata), is_property)
+        return CitableMethod(func, Citation(**metadata), is_property)
 
     return decorator

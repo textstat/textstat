@@ -31,12 +31,12 @@ class Stats:
 
     properties: list[str]
 
-    letter_count: int
-    letter_frequencies: collections.Counter[str]
-    unique_letters: set[str]
-    character_count: int
-    character_frequencies: collections.Counter[str]
-    unique_characters: set[str]
+    letter_count: filterableproperty[int]
+    letter_frequencies: filterableproperty[collections.Counter[str]]
+    unique_letters: filterableproperty[set[str]]
+    character_count: filterableproperty[int]
+    character_frequencies: filterableproperty[collections.Counter[str]]
+    unique_characters: filterableproperty[set[str]]
 
     def __init_subclass__(cls, **kwargs) -> None:
         super().__init_subclass__(**kwargs)

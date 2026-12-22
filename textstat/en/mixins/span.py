@@ -1,13 +1,29 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from textstat.citation import JournalSource, citeable
 from textstat.en.word import Word
 
+if TYPE_CHECKING:  # pragma: no cover
+    from textstat.core.mixins import Span as _Base
+    from textstat.properties import textproperty
+else:
+    _Base = object
 
-class Span:
+
+class Span(_Base):
     """English-specific properties of sentences and texts."""
 
     word_class = Word
+
+    # From `Stats`
+    letters: textproperty[list[str]]
+
+    if TYPE_CHECKING:  # pragma: no cover
+        # The words of `word_class`, for type checkers
+        @textproperty
+        def words(self) -> list[Word]: ...  # ty: ignore[incompatible-attribute-override]
 
     @property
     def difficult_words(self) -> list[Word]:
@@ -57,20 +73,16 @@ class Span:
             >>> text.reading_time  # Returns time in milliseconds
             1523.45
         """
-        total: float = 0.0
-
         word_base_ms = 275  # INTERCEPT
         character_ms = 14.69  # WORDLENGTH
         frequent_word_ms = -12.16  # WORDFREQUENCY
         sentence_position_ms = -0.23  # SENTENCEPOSITION
 
-        if hasattr(self, "sentences"):
-            total += sum(
-                sentence_position_ms * sum(range(sentence.length))
-                for sentence in self.sentences
-            )
-        else:
-            total += sentence_position_ms * sum(range(self.length))
+        # A sentence only has itself
+        total: float = sum(
+            sentence_position_ms * sum(range(sentence.length))
+            for sentence in getattr(self, "sentences", [self])
+        )
 
         total += len(self.words) * word_base_ms
         total += len(self.letters) * character_ms

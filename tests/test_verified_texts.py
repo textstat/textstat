@@ -18,6 +18,10 @@ OTHER_TESTS = {"text_standard"}
 class Counts:
     """The verified counts of a text, with the ratios that most formulas use."""
 
+    words: int
+    sentences: int
+    syllables: int
+
     def __init__(self, statistics: dict):
         self.__dict__.update(statistics)
 
