@@ -52,9 +52,12 @@ class APAFormatter(CitationFormatter):
             elif isinstance(citation.source, BookSource):
                 if citation.source.publisher:
                     parts.append(f"{citation.source.publisher}.")
-            elif isinstance(citation.source, WebSource) and not citation.doi:
-                if citation.source.url:
-                    parts.append(citation.source.url)
+            elif (
+                isinstance(citation.source, WebSource)
+                and citation.source.url
+                and not citation.doi
+            ):
+                parts.append(citation.source.url)
 
         # DOI as URL
         if citation.doi:

@@ -13,7 +13,8 @@ import functools
 import importlib
 import re
 import warnings
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from textstat import en, languages
 from textstat.core import Text as CoreText
@@ -44,7 +45,7 @@ def _deprecated(replacement: str) -> Callable[[Callable], Callable]:
     return decorator
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def _text_class(lang: str) -> type[en.Text]:
     """The Text class of a language, with the English formulas that it doesn't have.
 

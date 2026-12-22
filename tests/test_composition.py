@@ -12,7 +12,7 @@ from textstat.formula import formula
 
 
 class ThreeSyllables(en.Word):
-    syllable_counter = lambda word: 3  # noqa: E731
+    syllable_counter = lambda word: 3
 
 
 class Text(en.Text):
@@ -112,7 +112,7 @@ def test_mixin_order_does_not_matter():
 
 def test_core_has_no_syllable_counter():
     with pytest.raises(NotImplementedError, match="textstat.en"):
-        core.Text("Hello").syllables
+        _ = core.Text("Hello").syllables
 
 
 def test_custom_property_is_not_replaced():

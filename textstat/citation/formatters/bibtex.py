@@ -65,17 +65,15 @@ class BibTeXFormatter(CitationFormatter):
                     lines.append(f"  publisher = {{{citation.source.publisher}}},")
                 if citation.source.isbn:
                     lines.append(f"  isbn = {{{citation.source.isbn}}},")
-            elif isinstance(citation.source, WebSource):
-                if citation.source.url:
-                    lines.append(f"  url = {{{citation.source.url}}},")
+            elif isinstance(citation.source, WebSource) and citation.source.url:
+                lines.append(f"  url = {{{citation.source.url}}},")
 
         if citation.doi:
             doi = citation.doi.replace("doi:", "").strip()
             lines.append(f"  doi = {{{doi}}},")
 
         # Remove trailing comma from last field
-        if lines[-1].endswith(","):
-            lines[-1] = lines[-1][:-1]
+        lines[-1] = lines[-1].removesuffix(",")
 
         lines.append("}")
 

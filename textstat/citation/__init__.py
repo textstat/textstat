@@ -22,13 +22,13 @@ from .formatters import CitationFormatter, list_formatters, register_formatter
 from .metadata import BookSource, Citation, JournalSource, WebSource
 
 __all__ = [
-    "citeable",
-    "CitableMethod",
-    "CitationFormatter",
-    "register_formatter",
-    "list_formatters",
-    "Citation",
-    "JournalSource",
     "BookSource",
+    "CitableMethod",
+    "Citation",
+    "CitationFormatter",
+    "JournalSource",
     "WebSource",
+    "citeable",
+    "list_formatters",
+    "register_formatter",
 ]

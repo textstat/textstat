@@ -25,7 +25,7 @@ dev = [
     "toml>=0.10.2,<0.11",
     "pytest-cov>=6.1.1,<7",
     "cookiecutter>=2.1.1,<3",
-    "ruff>=0.11.9",
+    "ruff==0.17.8",
     "pytest-watch>=4.2.0",
     ]
 
@@ -56,6 +56,10 @@ build = "uv build"
 _publish = "uv publish"
 release = ["build", "_publish"]
 cov-report = "uv run python -m http.server -d tests/coverage_report -b 127.0.0.1"
+
+[tool.ruff.lint]
+# Word lists are easier to read and edit as `"""...""".split()` than with a word per line
+ignore = ["SIM905"]
 
 [tool.pytest.ini_options]
 addopts = "--doctest-glob='*.md' --doctest-glob='textstat/__init__.py'"

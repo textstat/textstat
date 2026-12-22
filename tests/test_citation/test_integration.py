@@ -71,19 +71,20 @@ class TestTextCitationIntegration:
 
     def test_different_formulas_have_different_citations(self):
         """Different formulas should have different citation metadata."""
-        if hasattr(Text.flesch_reading_ease, "citation") and hasattr(
-            Text, "flesch_kincaid_grade"
+        if (
+            hasattr(Text.flesch_reading_ease, "citation")
+            and hasattr(Text, "flesch_kincaid_grade")
+            and hasattr(Text.flesch_kincaid_grade, "citation")
         ):
-            if hasattr(Text.flesch_kincaid_grade, "citation"):
-                fre_citation = Text.flesch_reading_ease.citation
-                fkg_citation = Text.flesch_kincaid_grade.citation
+            fre_citation = Text.flesch_reading_ease.citation
+            fkg_citation = Text.flesch_kincaid_grade.citation
 
-                # Should have different metadata
-                assert (
-                    fre_citation.authors != fkg_citation.authors
-                    or fre_citation.year != fkg_citation.year
-                    or fre_citation.title != fkg_citation.title
-                )
+            # Should have different metadata
+            assert (
+                fre_citation.authors != fkg_citation.authors
+                or fre_citation.year != fkg_citation.year
+                or fre_citation.title != fkg_citation.title
+            )
 
     def test_instance_method_call_with_args(self):
         """Instance method calls should work with all original arguments."""

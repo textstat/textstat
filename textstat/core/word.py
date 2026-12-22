@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import re
-from typing import Callable, ClassVar
+from collections.abc import Callable
+from typing import ClassVar
 
 from textstat.core.mixins.stats import Stats
 from textstat.properties import filterableproperty

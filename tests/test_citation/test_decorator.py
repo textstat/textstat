@@ -449,6 +449,6 @@ class TestCitableMethod:
 
         first = TestClass(1).test_method
         second = TestClass(2).test_method
-        TestClass.test_method
+        _ = TestClass.test_method
 
         assert (first(), second()) == (1, 2)

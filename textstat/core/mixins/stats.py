@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import collections
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 from unicodedata import category
 
 from textstat.properties import (

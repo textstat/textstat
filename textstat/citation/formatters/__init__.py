@@ -59,13 +59,13 @@ register_formatter("chicago", ChicagoFormatter())
 register_formatter("bibtex", BibTeXFormatter())
 
 __all__ = [
+    "APAFormatter",
+    "BibTeXFormatter",
+    "ChicagoFormatter",
     "CitationFormatter",
     "HarvardFormatter",
-    "APAFormatter",
     "MLAFormatter",
-    "ChicagoFormatter",
-    "BibTeXFormatter",
-    "register_formatter",
     "get_formatter",
     "list_formatters",
+    "register_formatter",
 ]

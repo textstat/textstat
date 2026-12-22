@@ -136,6 +136,7 @@ def test_imports(imports, call):
         [sys.executable, "-c", f"{imports}; print({call}('One two.'))"],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     assert result.stdout.strip() == "2.0", result.stderr

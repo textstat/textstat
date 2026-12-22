@@ -18,7 +18,7 @@ def test_languages_need_no_other_import():
 
     # In a new process, because other tests import the languages
     result = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True
+        [sys.executable, "-c", code], capture_output=True, text=True, check=False
     )
 
     assert result.returncode == 0, result.stderr
@@ -28,7 +28,10 @@ def test_languages_are_complete():
     package = textstat.__path__[0]
     code = "import pkgutil; print(*(m.name for m in pkgutil.iter_modules([%r])))"
     modules = subprocess.run(
-        [sys.executable, "-c", code % package], capture_output=True, text=True
+        [sys.executable, "-c", code % package],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.split()
 
     assert {*textstat.languages} == {name for name in modules if len(name) == 2}
@@ -36,7 +39,7 @@ def test_languages_are_complete():
 
 def test_star_import_and_dir():
     namespace = {}
-    exec("from textstat import *", namespace)
+    exec("from textstat import *", namespace)  # noqa: S102
 
     assert {"Text", "Sentence", "Word", "es"} <= {*namespace}
     assert {"Text", "es"} <= {*dir(textstat)}
@@ -44,7 +47,7 @@ def test_star_import_and_dir():
 
 def test_unknown_attribute():
     with pytest.raises(AttributeError, match="has no attribute 'foo'$"):
-        textstat.foo
+        _ = textstat.foo
 
 
 @pytest.mark.parametrize("value", [None, b"bytes", 3])

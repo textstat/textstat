@@ -1,7 +1,6 @@
 """Citation metadata dataclass."""
 
 from dataclasses import asdict, dataclass, fields
-from typing import Optional, Union
 
 
 @dataclass
@@ -15,10 +14,10 @@ class JournalSource:
         pages: Page range (e.g., "221-232")
     """
 
-    name: Optional[str] = None
-    volume: Optional[int | str] = None
-    issue: Optional[int | str] = None
-    pages: Optional[str] = None
+    name: str | None = None
+    volume: int | str | None = None
+    issue: int | str | None = None
+    pages: str | None = None
 
 
 @dataclass
@@ -31,9 +30,9 @@ class BookSource:
         edition: Edition information
     """
 
-    publisher: Optional[str] = None
-    isbn: Optional[str] = None
-    edition: Optional[str] = None
+    publisher: str | None = None
+    isbn: str | None = None
+    edition: str | None = None
 
 
 @dataclass
@@ -45,12 +44,12 @@ class WebSource:
         accessed: Access date
     """
 
-    url: Optional[str] = None
-    accessed: Optional[str] = None
+    url: str | None = None
+    accessed: str | None = None
 
 
 # Union type for all source types
-Source = Union[JournalSource, BookSource, WebSource]
+Source = JournalSource | BookSource | WebSource
 
 
 @dataclass
@@ -73,13 +72,13 @@ class Citation:
     year: int
 
     # Optional fields
-    source: Optional[Source] = None
-    doi: Optional[str] = None
-    notes: Optional[str] = None
-    language: Optional[str] = None
+    source: Source | None = None
+    doi: str | None = None
+    notes: str | None = None
+    language: str | None = None
 
     @property
-    def url(self) -> Optional[str]:
+    def url(self) -> str | None:
         """A link to the work, or None if it has no DOI or web source."""
         if self.doi:
             doi = self.doi.removeprefix("https://doi.org/").removeprefix("doi:")

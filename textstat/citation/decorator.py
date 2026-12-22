@@ -1,7 +1,8 @@
 """Decorator for adding citation metadata to methods."""
 
 import functools
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from .formatters import get_formatter, list_formatters
 from .metadata import Citation
