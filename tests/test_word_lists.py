@@ -1,4 +1,14 @@
-"""Check Dale's list of 769 words against the example that Lorge published with it."""
+"""Check the word lists, and the rules for familiar words, against the papers.
+
+- Dale (1931), "A Comparison of Two Word Lists"
+  https://archive.org/details/sim_educational-research-bulletin_1931-12-09_10_18
+- Dale and Chall (1948), "A Formula for Predicting Readability: Instructions"
+  https://archive.org/details/sim_educational-research-bulletin_1948-02-17_27_2
+- Lorge (1944), "Predicting Readability", which has an example for Dale's list of 1931
+  https://files.eric.ed.gov/fulltext/ED506404.pdf
+"""
+
+import pytest
 
 from textstat.core.wordlist import load_words
 from textstat.en import Text, Word
@@ -42,24 +52,48 @@ def test_lorge_example():
     assert (text.word_count, text.sentence_count) == (269, 10)
     assert len(LORGE_HARD_WORDS) == 43
 
-    # Lorge counts "dedicate" with "dedicated", "come" with "coming" (which is on the
-    # list) and "highly" with "high". Here, only the ending of the word itself is removed.
-    assert hard_words - LORGE_HARD_WORDS == {
-        "dedicate",
-        "consecrated",
-        "come",
-        "highly",
-    }
-    assert LORGE_HARD_WORDS <= hard_words
+    # Lorge counts each group of related words once
+    assert hard_words - LORGE_HARD_WORDS == {"dedicate", "consecrated"}
+    # Lorge's copy of the list has "fourth", where Dale's has "forth"
+    assert LORGE_HARD_WORDS - hard_words == {"forth"}
 
 
-def test_dale_list_has_the_corrected_misprints():
+def test_dale_1931_list():
     words = load_words("textstat.en.resources", "dale_769.txt")
 
-    assert {"pull", "cup", "load", "our", "wood"} <= words
-    assert "pul" not in words
+    # "tire (d)" is one of the 769, but two words here
+    assert len(words) == 769 + 1
+    # On Dale's second list, of words that children don't know
+    assert not words & {"able", "enter", "add", "cannot", "during"}
 
 
-def test_both_lists_have_baby():
-    assert not Word("baby").is_difficult
-    assert not Word("baby").is_spache_difficult
+@pytest.mark.parametrize(
+    "word",
+    # Nouns
+    ["boy's", "girls", "churches", "armies", "geese", "owner"]
+    # Abbreviations and numbers
+    + ["Nov.", "Nov", "U.S.", "A.M.", "P.M.", "1947", "18"]
+    # Verbs. The paper has no example for -n
+    + ["asks", "asking", "asked", "dropped", "dropping", "grown"]
+    # Adjectives and adverbs
+    + ["longer", "prettier", "bravest", "red", "redder", "reddest", "American"]
+    + ["sandy", "soundly", "golden"],
+)
+def test_familiar_words_of_dale_and_chall(word):
+    assert not Word(word).is_difficult
+
+
+@pytest.mark.parametrize(
+    "word",
+    ["oxen", "burner", "Association", "Declaration", "Independence", "Y.M.C.A."]
+    + ["C.I.O.", "woolly", "easily", "sharpen", "clippings"]
+    + ["treatment", "protection", "preparation"],
+)
+def test_unfamiliar_words_of_dale_and_chall(word):
+    assert Word(word).is_difficult
+
+
+@pytest.mark.parametrize("name", ["Japan", "Smith", "Austrian"])
+def test_names_are_a_known_difference(name):
+    """Dale and Chall treat names as familiar, but textstat can't recognise them."""
+    assert Word(name).is_difficult

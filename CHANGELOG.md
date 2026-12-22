@@ -31,6 +31,7 @@ A rewrite. See the [migration guide](docs/migration.md) for changes since 0.7.
 - `dale_chall_readability_score` is the formula of 1948, as in 0.7.
   `dale_chall_readability_score_original` is removed
 - `spache_readability` uses Dale's list of 769 easy words
+- Difficult words follow the list and the rules of Dale and Chall (1948)
 - Formulas return 0.0 for texts without words
 - A formula accessed on one text no longer uses another text
 
@@ -42,4 +43,5 @@ A rewrite. See the [migration guide](docs/migration.md) for changes since 0.7.
 
 ### Removed since 1.0.0-alpha.1
 
+- The Spanish list of easy words, which is not from a paper
 - The dependencies on `syllables` and `cmudict`, which have the GPL licence

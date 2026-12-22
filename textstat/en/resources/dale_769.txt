@@ -95,6 +95,7 @@ broken
 brother
 brought
 brown
+build
 building
 built
 burn
@@ -116,6 +117,7 @@ carry
 case
 catch
 cause
+cent
 center
 chair
 chance
@@ -140,6 +142,7 @@ coal
 coat
 cold
 color
+come
 coming
 company
 cook
@@ -161,6 +164,7 @@ cry
 cup
 cut
 dance
+dark
 day
 dead
 dear
@@ -185,6 +189,7 @@ drink
 drive
 drop
 dry
+dust
 each
 ear
 early
@@ -206,6 +211,7 @@ evening
 ever
 every
 everything
+except
 expect
 eye
 face
@@ -228,6 +234,7 @@ felt
 fence
 few
 field
+fight
 fill
 find
 fine
@@ -247,10 +254,11 @@ food
 foot
 for
 forget
+forth
 found
 four
-fourth
 fresh
+friend
 from
 front
 fruit
@@ -273,6 +281,7 @@ golden
 gone
 good
 got
+grain
 grass
 gray
 great
@@ -294,6 +303,7 @@ hat
 have
 he
 head
+hear
 heard
 heart
 heavy
@@ -318,6 +328,7 @@ how
 hundred
 hunt
 hurry
+hurt
 i
 ice
 if
@@ -336,6 +347,7 @@ kept
 kill
 kind
 king
+kiss
 knee
 knew
 know
@@ -477,7 +489,7 @@ picture
 piece
 place
 plain
-plan
+plant
 play
 please
 point
@@ -696,7 +708,7 @@ walk
 wall
 want
 war
-warn
+warm
 was
 wash
 waste
@@ -737,7 +749,7 @@ winter
 wish
 with
 without
-women
+woman
 wonder
 wood
 word

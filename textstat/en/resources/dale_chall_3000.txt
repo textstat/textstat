@@ -1,3 +1,4 @@
+'tis
 a
 able
 aboard
@@ -123,7 +124,6 @@ awful
 awfully
 awhile
 ax
-axe
 baa
 babe
 babies
@@ -275,6 +275,7 @@ blow
 blue
 blueberry
 bluebird
+bluejay
 blush
 board
 boast
@@ -572,6 +573,7 @@ cooked
 cookie
 cookies
 cooking
+cooky
 cool
 cooler
 coop
@@ -785,7 +787,7 @@ drop
 drove
 drown
 drowsy
-drub
+drug
 drum
 drunk
 dry
@@ -1101,7 +1103,6 @@ good
 good-by
 good-bye
 good-looking
-goodbye
 goodness
 goods
 goody
@@ -1628,10 +1629,10 @@ midnight
 might
 mighty
 mile
-miler
 milk
 milkman
 mill
+miller
 million
 mind
 mine
@@ -2609,6 +2610,7 @@ thirsty
 thirteen
 thirty
 this
+tho
 thorn
 those
 though
@@ -2838,7 +2840,6 @@ while
 whip
 whipped
 whirl
-whiskey
 whisky
 whisper
 whistle

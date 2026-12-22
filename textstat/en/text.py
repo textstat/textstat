@@ -231,7 +231,8 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
         """Calculate the new Dale-Chall readability score (1995).
 
         Returns a cloze score. Unlike the original, a higher score is an easier text.
-        See `Word.is_difficult` for which words are difficult.
+        Not verified: this uses the list and rules of 1948. The book of 1995 may have
+        others. See `Word.is_difficult` for which words are difficult.
         """
         return (
             64
@@ -273,8 +274,9 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
         Returns the US grade level required to understand the text. Best for texts
         up to grade 4.
 
-        Repeated words count as one difficult word. See `Word.is_spache_difficult` for
-        which words are difficult.
+        Not verified: this is the published equation, but how words are counted is not
+        checked with Spache's paper. Repeated words count as one difficult word. See
+        `Word.is_spache_difficult` for which words are difficult.
         """
         difficult = {
             word.text.lower() for word in self.filter(Word.is_spache_difficult)

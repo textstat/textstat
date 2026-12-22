@@ -190,7 +190,7 @@ def test_formulas_give_the_new_score(name):
         (lambda: textstat.linsear_write_formula("A cat. " * 10, strict_lower=True), 0),
         (lambda: textstat.linsear_write_formula("A cat. " * 100, True, False), 0),
         (lambda: textstat.linsear_write_formula("", strict_upper=False), 0),
-        (lambda: textstat.spache_readability(TEXT, float_output=False), 5),
+        (lambda: textstat.spache_readability(TEXT, float_output=False), 4),
         (lambda: textstat.reading_time("abcd efgh ij", ms_per_char=100), 1),
         (lambda: textstat.remove_punctuation("I can't, 'ok'?"), "I cant ok"),
         (lambda: textstat.count_arabic_syllables("كَتَبَ"), 3),
