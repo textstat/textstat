@@ -3,6 +3,17 @@
 Changes before 1.0 are in the
 [changelog of 0.7](https://github.com/textstat/textstat/blob/74d71366f88fe0274363d5318852da0d9b5a0faf/docs/changelog.rst).
 
+## Unreleased
+
+### Added
+
+- Conditions in `filter` can be combined with `&`, `|` and `~`
+
+### Fixed
+
+- `and`, `or`, `not` and `3 < Word.length < 6` in `filter` ignored part of the condition.
+  Now they raise a `TypeError`
+
 ## 1.0.0-rc.1
 
 A rewrite. See the [migration guide](docs/migration.md) for changes since 0.7.

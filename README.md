@@ -99,6 +99,15 @@ True
 
 ```
 
+Combine conditions with `&` (and), `|` (or) and `~` (not). Put each comparison in
+parentheses:
+
+```python
+>>> text.filter((Word.length > 7) & ~Word.is_difficult)
+[Word('beginning'), Word('pictures'), Word('pictures')]
+
+```
+
 Use `avg` to make your own statistics:
 
 ```python

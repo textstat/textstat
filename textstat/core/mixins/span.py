@@ -4,8 +4,7 @@ from collections import Counter
 
 from textstat.core.word import Word
 from textstat.properties import (
-    Comparable,
-    Comparison,
+    Condition,
     Item,
     filterableproperty,
     textproperty,
@@ -61,33 +60,38 @@ class Span:
         """Words with three or more syllables."""
         return self.filter(Word.syllables >= 3)
 
-    def filter(self, comp: Comparison[Item] | Comparable[Item]) -> list[Item]:
-        """Filter words or sentences based on a comparison condition.
+    def filter(self, condition: Condition[Item]) -> list[Item]:
+        """Find the words or sentences for which a condition is true.
 
         This method allows filtering using property comparisons, such as
         finding all words with 3 or more syllables or all sentences with
         specific lengths.
 
         Args:
-            comp: A comparison made from a class property (e.g.
+            condition: A comparison made from a class property (e.g.
                 Word.syllables >= 3), or the property itself to find the items
-                for which it is true (e.g. Word.is_difficult).
+                for which it is true (e.g. Word.is_difficult). Combine conditions
+                with `&` (and), `|` (or) and `~` (not).
 
         Returns:
-            List of Word or Sentence objects that match the comparison.
+            List of Word or Sentence objects that match the condition.
 
         Examples:
             >>> text.filter(Word.syllables >= 3)  # Words with 3+ syllables
             >>> text.filter(Word.length > 6)  # Words longer than 6 letters
             >>> text.filter(Sentence.length < 5)  # Short sentences
+            >>> text.filter((Word.length > 6) & ~Word.is_difficult)
         """
-        if isinstance(comp, Comparable):
-            comp = comp._comparison(lambda value, _: bool(value), None)
+        if not isinstance(condition, Condition):
+            raise TypeError(
+                f"filter needs a condition, such as Word.length > 6, not {condition!r}"
+            )
 
-        if not hasattr(self, comp.collection):
-            raise TypeError(f"A {type(self).__name__} has no {comp.collection}")
+        if not hasattr(self, condition.collection):
+            raise TypeError(f"A {type(self).__name__} has no {condition.collection}")
 
-        return [item for item in getattr(self, comp.collection) if comp.compare(item)]
+        items = getattr(self, condition.collection)
+        return [item for item in items if condition.compare(item)]
 
     def __iter__(self):
         return iter(self.words)

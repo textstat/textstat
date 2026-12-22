@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import operator
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from types import FunctionType
 from typing import Any, Generic, Self, TypeVar, cast, overload
@@ -12,14 +12,14 @@ Item = TypeVar("Item")
 Value = TypeVar("Value")
 
 
-@dataclass
-class Comparison(Generic[Item]):
-    """A condition on a property, such as `Word.length > 6`. Used by `filter`."""
+class Condition(Generic[Item]):
+    """Something that is true or false for a word or sentence. Used by `filter`.
+
+    Combine conditions with `&` (and), `|` (or) and `~` (not). Python doesn't let a
+    class change what `and`, `or` and `not` do, so those raise an error.
+    """
 
     objtype: type[Item]
-    property_name: str
-    operation: Callable[[Any, Any], bool]
-    other: object
 
     @property
     def collection(self) -> str:
@@ -27,18 +27,86 @@ class Comparison(Generic[Item]):
         return cast(Any, self.objtype).collection
 
     def compare(self, item: object) -> bool:
+        """Whether the condition is true for a word or sentence."""
+        raise NotImplementedError
+
+    def __and__(self, other: Condition[Item]) -> Condition[Item]:
+        return self.__combine(all, other)
+
+    def __or__(self, other: Condition[Item]) -> Condition[Item]:
+        return self.__combine(any, other)
+
+    def __invert__(self) -> Condition[Item]:
+        return Negation(self.objtype, self)
+
+    def __combine(self, operation: Callable, other: Condition[Item]) -> Condition[Item]:
+        if not isinstance(other, Condition):
+            return NotImplemented
+        if self.collection != other.collection:
+            raise TypeError(
+                f"Can't combine a condition on {self.collection} with one on "
+                f"{other.collection}"
+            )
+        return Combination(self.objtype, operation, (self, other))
+
+    def __bool__(self) -> bool:
+        raise TypeError(
+            "A condition has no value of its own. To combine conditions, use & | ~ "
+            "instead of `and`, `or` and `not`, with parentheses: "
+            "(Word.length > 3) & (Word.length < 6)"
+        )
+
+
+@dataclass
+class Combination(Condition[Item]):
+    """Conditions that are combined with `&` or `|`."""
+
+    objtype: type[Item]
+    operation: Callable[[Iterable[bool]], bool]
+    conditions: tuple[Condition[Item], ...]
+
+    def compare(self, item: object) -> bool:
+        return self.operation(condition.compare(item) for condition in self.conditions)
+
+
+@dataclass
+class Negation(Condition[Item]):
+    """The opposite of a condition, made with `~`."""
+
+    objtype: type[Item]
+    condition: Condition[Item]
+
+    def compare(self, item: object) -> bool:
+        return not self.condition.compare(item)
+
+
+@dataclass
+class Comparison(Condition[Item]):
+    """A condition on a property, such as `Word.length > 6`."""
+
+    objtype: type[Item]
+    property_name: str
+    operation: Callable[[Any, Any], bool]
+    other: object
+
+    def compare(self, item: object) -> bool:
         return self.operation(getattr(item, self.property_name), self.other)
 
 
-class Comparable(Generic[Item]):
+class Comparable(Condition[Item]):
     """What a filterable property returns when it is accessed on a class.
 
-    Comparing it to a value makes a `Comparison`, instead of a bool.
+    Comparing it to a value makes a `Comparison`, instead of a bool. Without a
+    comparison, it is the condition that the property is true, such as
+    `Word.is_difficult`.
     """
 
     def __init__(self, prop_name: str, objtype: type[Item]):
         self.prop_name = prop_name
         self.objtype = objtype
+
+    def compare(self, item: object) -> bool:
+        return bool(getattr(item, self.prop_name))
 
     def _comparison(self, operation: Callable, other: object) -> Comparison[Item]:
         return Comparison(self.objtype, self.prop_name, operation, other)

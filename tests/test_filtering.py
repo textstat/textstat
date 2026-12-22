@@ -146,3 +146,53 @@ def test_sentences_of_a_sentence():
 def test_words_have_no_setter():
     with pytest.raises(AttributeError, match="can't set attribute 'words'"):
         core.Text("One").words = []
+
+
+def test_combine_conditions():
+    text = core.Text("one three seventeen a")
+    long, short = core.Word.length > 5, core.Word.length < 3
+
+    assert text.filter((core.Word.length > 1) & (core.Word.length < 6)) == [
+        "one",
+        "three",
+    ]
+    assert text.filter(long | short) == ["seventeen", "a"]
+    assert text.filter(~long) == ["one", "three", "a"]
+    assert text.filter(~(long | short) & core.Word.text.contains("o")) == ["one"]
+
+
+def test_combine_properties_without_comparison():
+    text = core.Text("one 2 three")
+
+    assert text.filter(~core.Word.length) == ["2"]
+    assert text.filter(core.Word.length & core.Word.text.startswith("t")) == ["three"]
+
+
+@pytest.mark.parametrize(
+    "combine",
+    [
+        lambda length: (length > 1) and (length < 6),
+        lambda length: (length > 1) or (length < 6),
+        lambda length: not length > 1,
+        lambda length: 1 < length < 6,
+        lambda length: length and (length < 6),
+    ],
+)
+def test_python_keywords_cannot_combine_conditions(combine):
+    with pytest.raises(TypeError, match="use & | ~ instead"):
+        combine(core.Word.length)
+
+
+def test_combine_words_with_sentences():
+    with pytest.raises(TypeError, match="condition on words with one on sentences"):
+        _ = (core.Word.length > 1) & (core.Sentence.length > 1)  # ty: ignore[unsupported-operator]
+
+
+def test_combine_with_something_else():
+    with pytest.raises(TypeError, match="unsupported operand"):
+        _ = (core.Word.length > 1) & 6  # ty: ignore[unsupported-operator]
+
+
+def test_filter_needs_a_condition():
+    with pytest.raises(TypeError, match="needs a condition.*not 'length'"):
+        core.Text("One").filter("length")  # ty: ignore[invalid-argument-type]
