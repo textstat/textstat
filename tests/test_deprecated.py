@@ -272,3 +272,13 @@ def test_unsupported_language():
 
 def test_deprecated_functions_are_not_advertised():
     assert not {*SIGNATURES} & {*dir(textstat)}
+
+
+def test_difficult_words_of_other_language_warns():
+    textstat.set_lang("es")
+
+    for name in ["difficult_words", "difficult_words_list", "is_difficult_word"]:
+        with pytest.warns(UserWarning, match="no list of easy words") as caught:
+            getattr(textstat, name)("gato")
+
+        assert {w.filename for w in caught} == {__file__}

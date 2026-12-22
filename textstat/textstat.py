@@ -201,7 +201,15 @@ class textstatistics:
 
     # Difficult words
 
-    def _difficult_words(self, text: str, threshold: int, unique: bool) -> list[str]:
+    def _difficult_words(
+        self, text: str, threshold: int, unique: bool, stacklevel: int = 4
+    ) -> list[str]:
+        if self._lang != "en":
+            warnings.warn(
+                f"There is no list of easy words for '{self._lang}'. This uses the list "
+                "for English, so most words are difficult.",
+                stacklevel=stacklevel,
+            )
         words = [
             word.text
             for word in self._text(text).difficult_words
@@ -209,13 +217,13 @@ class textstatistics:
         ]
         return [*dict.fromkeys(words)] if unique else words
 
-    @_deprecated("len({text}.difficult_words)")
+    @_deprecated("len(textstat.Text(text).difficult_words)")
     def difficult_words(
         self, text: str, syllable_threshold: int = 2, unique: bool = True
     ) -> int:
         return len(self._difficult_words(text, syllable_threshold, unique))
 
-    @_deprecated("{text}.difficult_words")
+    @_deprecated("textstat.Text(text).difficult_words")
     def difficult_words_list(
         self, text: str, syllable_threshold: int = 2, unique: bool = True
     ) -> list[str]:
@@ -223,7 +231,7 @@ class textstatistics:
 
     def _is_difficult_word(self, word: str, threshold: int) -> bool:
         return len(word.split()) == 1 and bool(
-            self._difficult_words(word, threshold, True)
+            self._difficult_words(word, threshold, True, stacklevel=5)
         )
 
     @_deprecated("textstat.Word(word).is_difficult")

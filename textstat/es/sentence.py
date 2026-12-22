@@ -1,9 +1,8 @@
 from textstat import core
-from textstat.es import mixins
 from textstat.es.word import Word
 
 
-class Sentence(core.Sentence, mixins.Span):
+class Sentence(core.Sentence):
     """A Spanish sentence."""
 
     word_class = Word

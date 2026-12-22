@@ -163,10 +163,3 @@ def test_wiener_sachtextformel_variants():
     ]
     with pytest.raises(ValueError, match="variant"):
         text.wiener_sachtextformel(5)
-
-
-def test_spanish_difficult_words():
-    text = text_class("es")("La casa tiene 3 zarrapastrosos.")
-
-    assert text.difficult_words == ["zarrapastrosos"]
-    assert text.sentences[0].difficult_words == ["zarrapastrosos"]

@@ -2,13 +2,12 @@ from __future__ import annotations
 
 from textstat import core
 from textstat.citation import BookSource, JournalSource, citeable
-from textstat.es import mixins
 from textstat.es.sentence import Sentence
 from textstat.es.word import Word
 from textstat.formula import formula
 
 
-class Text(mixins.Span, core.mixins.Lix, core.Text):
+class Text(core.mixins.Lix, core.Text):
     """A Spanish text."""
 
     sentence_class = Sentence
