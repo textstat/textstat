@@ -32,11 +32,12 @@ class APAFormatter(CitationFormatter):
         parts.append(f"{author_part} ({citation.year}).")
 
         # Title.
-        parts.append(f"{citation.title}.")
+        ends_sentence = citation.title.endswith((".", "?", "!"))
+        parts.append(citation.title if ends_sentence else f"{citation.title}.")
 
         # Source details
         if citation.source:
-            from textstat.citation.metadata import BookSource, JournalSource
+            from textstat.citation.metadata import BookSource, JournalSource, WebSource
 
             if isinstance(citation.source, JournalSource):
                 journal_part = citation.source.name or ""
@@ -51,6 +52,9 @@ class APAFormatter(CitationFormatter):
             elif isinstance(citation.source, BookSource):
                 if citation.source.publisher:
                     parts.append(f"{citation.source.publisher}.")
+            elif isinstance(citation.source, WebSource) and not citation.doi:
+                if citation.source.url:
+                    parts.append(citation.source.url)
 
         # DOI as URL
         if citation.doi:

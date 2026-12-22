@@ -19,11 +19,18 @@ class CitableMethod:
         citation: Citation metadata for this method
     """
 
-    def __init__(self, func: Callable, citation: Citation, is_property: bool = False):
+    def __init__(
+        self,
+        func: Callable,
+        citation: Citation,
+        is_property: bool = False,
+        instance: Any = None,
+        owner: type | None = None,
+    ):
         self.func = func
         self.citation = citation
-        self.instance = None
-        self.owner = None
+        self.instance = instance
+        self.owner = owner
         self._is_property = is_property
 
         functools.update_wrapper(self, func)
@@ -37,7 +44,7 @@ class CitableMethod:
         else:
             return f"<citeable function {self.__qualname__} at {hex(id(self))}>"
 
-    def __get__(self, instance: Any, owner: type) -> Any:
+    def __get__(self, instance: Any, owner: type | None = None) -> Any:
         """Descriptor protocol: handle instance vs class access.
 
         args:
@@ -46,15 +53,15 @@ class CitableMethod:
 
         Returns:
             For properties on instance access: the computed property value
-            For methods on instance access: self (CitableMethod) bound to instance
-            For class access: self (CitableMethod) for citation access
+            For methods on instance access: a new CitableMethod bound to instance
+            For class access: a new CitableMethod for citation access
         """
-        self.instance = instance
-        self.owner = owner
-
         if instance is not None and self._is_property:
             return self.func(instance)
-        return self
+
+        # This object is shared by all instances of the class, so it can't hold
+        # the instance itself.
+        return type(self)(self.func, self.citation, self._is_property, instance, owner)
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
         """Call the wrapped function.

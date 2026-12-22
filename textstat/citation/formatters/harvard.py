@@ -33,7 +33,7 @@ class HarvardFormatter(CitationFormatter):
 
         # Source details
         if citation.source:
-            from textstat.citation.metadata import BookSource, JournalSource
+            from textstat.citation.metadata import BookSource, JournalSource, WebSource
 
             if isinstance(citation.source, JournalSource):
                 journal_part = citation.source.name or ""
@@ -48,6 +48,9 @@ class HarvardFormatter(CitationFormatter):
             elif isinstance(citation.source, BookSource):
                 if citation.source.publisher:
                     parts.append(citation.source.publisher)
+            elif isinstance(citation.source, WebSource):
+                if citation.source.url:
+                    parts.append(f"Available at: {citation.source.url}")
 
         # DOI
         if citation.doi:

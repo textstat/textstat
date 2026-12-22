@@ -32,7 +32,7 @@ class MLAFormatter(CitationFormatter):
         parts.append(author)
 
         # "Title."
-        title = self._format_title(citation.title)
+        title = self.format_title(citation)
         parts.append(f'"{title}"')
 
         # Source details
@@ -88,44 +88,3 @@ class MLAFormatter(CitationFormatter):
             return f"{authors[0]}, and {authors[1]}"
         # For 3+ authors, use "Author1, Author2, and Author3"
         return ", ".join(authors[:-1]) + f", and {authors[-1]}"
-
-    def _format_title(self, title: str) -> str:
-        """Format title with proper capitalization for MLA.
-
-        Args:
-            title: Title string.
-
-        Returns:
-            Title with proper capitalization.
-        """
-        # MLA uses title case for article titles
-        # For simplicity, we'll capitalize first letter of major words
-        words = title.split()
-        minor_words = {
-            "a",
-            "an",
-            "and",
-            "as",
-            "at",
-            "but",
-            "by",
-            "for",
-            "in",
-            "of",
-            "on",
-            "or",
-            "the",
-            "to",
-            "up",
-            "via",
-        }
-
-        formatted_words = []
-        for i, word in enumerate(words):
-            # Capitalize first word, last word, and words not in minor_words
-            if i == 0 or i == len(words) - 1 or word.lower() not in minor_words:
-                formatted_words.append(word.capitalize())
-            else:
-                formatted_words.append(word.lower())
-
-        return " ".join(formatted_words)

@@ -435,3 +435,20 @@ class TestCitableMethod:
 
         # Verify citation still works
         assert hasattr(TestClass.counter, "citation")
+
+    def test_bound_method_keeps_its_instance(self):
+        """Accessing the method on another instance must not rebind the first."""
+
+        class TestClass:
+            def __init__(self, value):
+                self.value = value
+
+            @citeable(authors=["A"], title="T", year=2000)
+            def test_method(self):
+                return self.value
+
+        first = TestClass(1).test_method
+        second = TestClass(2).test_method
+        TestClass.test_method
+
+        assert (first(), second()) == (1, 2)

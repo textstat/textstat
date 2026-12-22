@@ -207,3 +207,13 @@ class TestCitationDataclass:
         )
         assert citation1.source.issue == 3
         assert citation2.source.issue == "3"
+
+    def test_citation_url(self):
+        """url should link to the DOI, or else to the web source."""
+        work = {"authors": ["A"], "title": "T", "year": 2000}
+        web = WebSource(url="https://example.com")
+
+        assert Citation(**work).url is None
+        assert Citation(**work, source=web).url == "https://example.com"
+        for doi in ["10.1/x", "doi:10.1/x", "https://doi.org/10.1/x"]:
+            assert Citation(**work, source=web, doi=doi).url == "https://doi.org/10.1/x"

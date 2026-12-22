@@ -12,7 +12,7 @@ from textstat.citation.formatters import (
     HarvardFormatter,
     MLAFormatter,
 )
-from textstat.citation.metadata import BookSource, JournalSource
+from textstat.citation.metadata import BookSource, JournalSource, WebSource
 
 
 class TestHarvardFormatter:
@@ -484,3 +484,40 @@ class TestFormatterEdgeCases:
         # Unicode characters should be preserved
         assert "Müller" in result
         assert "Über" in result
+
+
+@pytest.mark.parametrize("formatter_class", [MLAFormatter, ChicagoFormatter])
+@pytest.mark.parametrize(
+    "title,language,expected",
+    [
+        ("OSMAN - a novel metric", None, "OSMAN - A Novel Metric"),
+        ("The SMOG of the city", "en", "The SMOG of the City"),
+        (
+            "Medidas sencillas de lecturabilidad",
+            "es",
+            "Medidas sencillas de lecturabilidad",
+        ),
+    ],
+)
+def test_title_case(formatter_class, title, language, expected):
+    citation = Citation(authors=["A"], title=title, year=2000, language=language)
+
+    assert f'"{expected}"' in formatter_class().format(citation)
+
+
+@pytest.mark.parametrize(
+    "formatter_class",
+    [HarvardFormatter, APAFormatter, ChicagoFormatter, BibTeXFormatter],
+)
+def test_web_source_has_url(formatter_class):
+    citation = Citation(
+        authors=["A"], title="T", year=2000, source=WebSource(url="https://example.com")
+    )
+
+    assert "https://example.com" in formatter_class().format(citation)
+
+
+def test_apa_title_with_question_mark():
+    citation = Citation(authors=["A"], title="Is it readable?", year=2000)
+
+    assert APAFormatter().format(citation) == "A. (2000). Is it readable?"

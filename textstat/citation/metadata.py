@@ -64,6 +64,7 @@ class Citation:
         source: Source object (JournalSource, BookSource, or WebSource)
         doi: Digital Object Identifier
         notes: Additional notes
+        language: ISO 639-1 code of the language of the title. English if None
     """
 
     # Required fields
@@ -75,6 +76,17 @@ class Citation:
     source: Optional[Source] = None
     doi: Optional[str] = None
     notes: Optional[str] = None
+    language: Optional[str] = None
+
+    @property
+    def url(self) -> Optional[str]:
+        """A link to the work, or None if it has no DOI or web source."""
+        if self.doi:
+            doi = self.doi.removeprefix("https://doi.org/").removeprefix("doi:")
+            return f"https://doi.org/{doi.strip()}"
+        if isinstance(self.source, WebSource):
+            return self.source.url
+        return None
 
     def to_dict(self) -> dict:
         """Convert citation to dictionary representation.
