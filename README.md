@@ -43,7 +43,14 @@ _Textstat is an easy to use Python library that analyzes text to provide detaile
 
 ```
 
-Load a text from a file with `textstat.Text.load("alice.txt")`.
+Load a text from a file with `textstat.Text.load("alice.txt")`. If you don't have a text at
+hand, use the start of *Alice's Adventures in Wonderland*:
+
+```python
+>>> textstat.Text.from_example().word_count
+253
+
+```
 
 ### Scores
 

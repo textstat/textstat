@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import warnings
 from collections import Counter
+from importlib import resources
 from math import ceil, floor, sqrt
 
 from textstat import core
@@ -27,6 +28,18 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
 
     sentence_class = Sentence
     word_class = Word
+
+    @classmethod
+    def from_example(cls) -> Text:
+        """Load an example, to try textstat without a text of your own.
+
+        It is the start of Alice's Adventures in Wonderland, by Lewis Carroll.
+
+        Examples:
+            >>> Text.from_example().flesch_reading_ease()
+        """
+        file = resources.files("textstat.en.resources").joinpath("example.txt")
+        return cls(file.read_text(encoding="utf-8"))
 
     @citeable(
         authors=["Flesch, R."],
