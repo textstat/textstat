@@ -23,7 +23,7 @@ class TestCitationDataclass:
     def test_citation_with_all_fields(self):
         """Citation should store all provided fields."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -39,7 +39,7 @@ class TestCitationDataclass:
         assert citation.source.name == "Journal of Applied Psychology"
         assert citation.source.volume == 32
         assert citation.source.issue == 3
-        assert citation.source.pages == "221-232"
+        assert citation.source.pages == "221-233"
         assert citation.doi == "10.1037/h0057532"
 
     def test_citation_with_book_fields(self):
@@ -71,7 +71,7 @@ class TestCitationDataclass:
     def test_citation_to_dict(self):
         """Citation should convert to dictionary."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -92,7 +92,7 @@ class TestCitationDataclass:
     def test_citation_from_dict(self):
         """Citation should be created from dictionary."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         data = {
             "authors": ["Flesch, R."],
@@ -112,7 +112,7 @@ class TestCitationDataclass:
     def test_citation_round_trip(self):
         """Citation should survive dict round-trip conversion."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         original = Citation(
             authors=["Flesch, R."],

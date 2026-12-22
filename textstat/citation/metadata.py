@@ -11,7 +11,7 @@ class JournalSource:
         name: Journal name
         volume: Volume number (can be int or string)
         issue: Issue number (can be int or string)
-        pages: Page range (e.g., "221-232")
+        pages: Page range (e.g., "221-233")
     """
 
     name: str | None = None

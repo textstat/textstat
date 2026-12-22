@@ -21,7 +21,7 @@ class TestHarvardFormatter:
     def test_harvard_basic_journal_article(self):
         """Harvard formatter should format journal article correctly."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -33,13 +33,13 @@ class TestHarvardFormatter:
 
         result = HarvardFormatter().format(citation)
 
-        expected = "Flesch, R. (1948). 'A new readability yardstick'. Journal of Applied Psychology, 32(3), pp. 221-232. doi:10.1037/h0057532."
+        expected = "Flesch, R. (1948). 'A new readability yardstick'. Journal of Applied Psychology, 32(3), pp. 221-233. doi:10.1037/h0057532."
         assert result == expected
 
     def test_harvard_with_volume_and_issue(self):
         """Harvard formatter should format volume(issue) correctly."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -57,7 +57,7 @@ class TestHarvardFormatter:
     def test_harvard_without_issue(self):
         """Harvard formatter should handle missing issue."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -70,7 +70,7 @@ class TestHarvardFormatter:
         result = formatter.format(citation)
 
         # Should not include issue number in parentheses
-        expected = "Flesch, R. (1948). 'A new readability yardstick'. Journal of Applied Psychology, 32, pp. 221-232."
+        expected = "Flesch, R. (1948). 'A new readability yardstick'. Journal of Applied Psychology, 32, pp. 221-233."
         assert result == expected
 
     def test_harvard_book_citation(self):
@@ -107,7 +107,7 @@ class TestAPAFormatter:
     def test_apa_basic_journal_article(self):
         """APA formatter should format journal article correctly."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -120,7 +120,7 @@ class TestAPAFormatter:
         formatter = APAFormatter()
         result = formatter.format(citation)
 
-        expected = "Flesch, R. (1948). A new readability yardstick. Journal of Applied Psychology, 32(3), 221-232. https://doi.org/10.1037/h0057532"
+        expected = "Flesch, R. (1948). A new readability yardstick. Journal of Applied Psychology, 32(3), 221-233. https://doi.org/10.1037/h0057532"
         assert result == expected
 
     def test_apa_title_not_in_quotes(self):
@@ -177,7 +177,7 @@ class TestMLAFormatter:
     def test_mla_basic_journal_article(self):
         """MLA formatter should format journal article correctly."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -189,7 +189,7 @@ class TestMLAFormatter:
         formatter = MLAFormatter()
         result = formatter.format(citation)
 
-        expected = 'Flesch, R. "A New Readability Yardstick" Journal of Applied Psychology 32.3 (1948): 221-232.'
+        expected = 'Flesch, R. "A New Readability Yardstick" Journal of Applied Psychology 32.3 (1948): 221-233.'
         assert result == expected
 
     def test_mla_title_in_quotes(self):
@@ -231,7 +231,7 @@ class TestChicagoFormatter:
     def test_chicago_basic_journal_article(self):
         """Chicago formatter should format journal article correctly."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -243,7 +243,7 @@ class TestChicagoFormatter:
         formatter = ChicagoFormatter()
         result = formatter.format(citation)
 
-        expected = 'Flesch, R. "A New Readability Yardstick" Journal of Applied Psychology 32, no. 3 (1948): 221-232.'
+        expected = 'Flesch, R. "A New Readability Yardstick" Journal of Applied Psychology 32, no. 3 (1948): 221-233.'
         assert result == expected
 
     def test_chicago_title_in_quotes(self):
@@ -284,7 +284,7 @@ class TestBibTeXFormatter:
     def test_bibtex_basic_structure(self):
         """BibTeX formatter should create valid BibTeX entry."""
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
         citation = Citation(
             authors=["Flesch, R."],
@@ -305,7 +305,7 @@ class TestBibTeXFormatter:
           journal = {Journal of Applied Psychology},
           volume = {32},
           number = {3},
-          pages = {221--232},
+          pages = {221--233},
           doi = {10.1037/h0057532}
         }
         """
@@ -371,7 +371,7 @@ class TestBibTeXFormatter:
 
     def test_bibtex_pages_format(self):
         """BibTeX should format pages with double dash."""
-        source = JournalSource(pages="221-232")
+        source = JournalSource(pages="221-233")
         citation = Citation(
             authors=["Flesch, R."],
             title="A new readability yardstick",
@@ -383,7 +383,7 @@ class TestBibTeXFormatter:
         result = formatter.format(citation)
 
         # BibTeX uses double dash for page ranges
-        assert "221--232" in result or "221-232" in result
+        assert "221--233" in result or "221-233" in result
 
 
 class TestFormatterEdgeCases:

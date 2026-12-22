@@ -55,7 +55,7 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
         title="A new readability yardstick",
         year=1948,
         source=JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         ),
         doi="10.1037/h0057532",
     )
@@ -73,7 +73,8 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
 
     @citeable(
         authors=["Kincaid, J.P.", "Fishburne, R.P.", "Rogers, R.L.", "Chissom, B.S."],
-        title="Derivation of new readability formulas for Navy enlisted personnel",
+        title="Derivation of New Readability Formulas (Automated Readability Index, Fog "
+        "Count and Flesch Reading Ease Formula) for Navy Enlisted Personnel",
         year=1975,
         source=BookSource(publisher="Naval Technical Training Command"),
         doi="10.21236/ADA006655",
@@ -166,7 +167,7 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
         authors=["Senter, R.J.", "Smith, E.A."],
         title="Automated readability index",
         year=1967,
-        source=BookSource(publisher="Cincinnati University"),
+        source=BookSource(publisher="Aerospace Medical Research Laboratories"),
     )
     @formula
     def automated_readability_index(self) -> float:

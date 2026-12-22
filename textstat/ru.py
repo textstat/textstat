@@ -49,7 +49,8 @@ class Text(core.mixins.Lix, core.Text):
         language="ru",
         source=JournalSource(
             name="Материалы XV Международной конференции-выставки «Информационные "
-            "технологии в образовании»"
+            "технологии в образовании» (ИТО-2005)",
+            pages="307-308",
         ),
     )
     @formula

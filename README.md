@@ -129,7 +129,7 @@ Formulas know which paper they come from:
 
 ```python
 >>> print(textstat.Text.flesch_reading_ease.cite("apa"))
-Flesch, R. (1948). A new readability yardstick. Journal of Applied Psychology, 32(3), 221-232. https://doi.org/10.1037/h0057532
+Flesch, R. (1948). A new readability yardstick. Journal of Applied Psychology, 32(3), 221-233. https://doi.org/10.1037/h0057532
 
 >>> textstat.Text.flesch_reading_ease.citation.url
 'https://doi.org/10.1037/h0057532'

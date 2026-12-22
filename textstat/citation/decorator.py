@@ -195,7 +195,7 @@ def citeable(**metadata: Any) -> _Decorator:
             journal="Journal of Applied Psychology",
             volume=32,
             issue=3,
-            pages="221-232",
+            pages="221-233",
             doi="10.1037/h0057532"
         )
         def flesch_reading_ease(self) -> float:

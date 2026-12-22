@@ -152,7 +152,7 @@ class TestCitableMethod:
         """CitableMethod should store citation metadata correctly."""
 
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
 
         class TestClass:
@@ -174,14 +174,14 @@ class TestCitableMethod:
         assert citation.source.name == "Journal of Applied Psychology"
         assert citation.source.volume == 32
         assert citation.source.issue == 3
-        assert citation.source.pages == "221-232"
+        assert citation.source.pages == "221-233"
         assert citation.doi == "10.1037/h0057532"
 
     def test_cite_method_returns_string(self):
         """cite() method should return a string."""
 
         source = JournalSource(
-            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-232"
+            name="Journal of Applied Psychology", volume=32, issue=3, pages="221-233"
         )
 
         class TestClass:
