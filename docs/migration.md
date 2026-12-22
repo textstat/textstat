@@ -26,7 +26,7 @@ take the same arguments, but count and calculate like 1.0, so
 Python only shows a `DeprecationWarning` for code in `__main__` and in tests. To see all of
 them, use `python -W default::DeprecationWarning`.
 
-Python 3.10 or newer is required. There are no dependencies anymore, so NLTK and
+Python 3.11 or newer is required. There are no dependencies anymore, so NLTK and
 its download of CMUdict are no longer needed.
 
 ## Settings

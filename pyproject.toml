@@ -3,7 +3,7 @@ name = "textstat"
 dynamic = ["version"]
 description = "Textstat is an easy to use Python library that analyzes text to provide detailed statistics, readability scores, and complexity metrics. Perfect for content analysis, education, and natural language processing."
 authors = [{ name = "Alex Ward", email = "alxwrd@googlemail.com" }]
-requires-python = ">=3.10.0,<4.0.0"
+requires-python = ">=3.11.0,<4.0.0"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "textstat/en/resources/syllables.LICENSE"]

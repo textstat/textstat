@@ -184,7 +184,7 @@ pip install textstat
 conda install textstat
 ```
 
-`textstat` has no dependencies, and needs Python 3.10 or newer.
+`textstat` has no dependencies, and needs Python 3.11 or newer.
 
 If you are upgrading from 0.7, see the
 [migration guide](https://github.com/textstat/textstat/blob/main/docs/migration.md).
