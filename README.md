@@ -22,27 +22,148 @@ _Textstat is an easy to use Python library that analyzes text to provide detaile
 ## Usage
 
 ```python
->>> from textstat import Text, Sentence, Word
+>>> import textstat
 
->>> my_text = Text(
-  "Alice was beginning to get very tired of sitting by her sister on the "
-  "bank, and of having nothing to do: once or twice she had peeped into "
-  "the book her sister was reading, but it had no pictures or "
-  "conversations in it, “and what is the use of a book,” thought Alice "
-  "“without pictures or conversations?”"
-)
+>>> text = textstat.Text(
+...     "Alice was beginning to get very tired of sitting by her sister on the "
+...     "bank, and of having nothing to do: once or twice she had peeped into "
+...     "the book her sister was reading, but it had no pictures or "
+...     "conversations in it, “and what is the use of a book,” thought Alice "
+...     "“without pictures or conversations?”"
+... )
 
->>> my_text.stats()
-{'letters': 236, 'characters': 246, 'words': 57, 'sentences': 1}
+>>> text.word_count
+57
 
->>> my_text.flesch_reading_ease()
-31.727368421052645
+>>> text.flesch_reading_ease(rounding=1)
+33.2
 
->>> my_text.filter(Word.length >= 10)
-[Word('conversations'), Word('conversations')]
+>>> text.stats()
+{'words': 57, 'letters': 236, 'characters': 246, 'sentences': 1}
+
 ```
 
-For full documentation, see https://docs.textstat.org/
+Load a text from a file with `textstat.Text.load("alice.txt")`.
+
+### Scores
+
+Every formula is a method of the text. `scores` calculates all of them:
+
+```python
+>>> text.lix(rounding=1)
+74.5
+
+>>> text.text_standard_range()
+'7th and 8th grade'
+
+>>> sorted(text.scores())
+['automated_readability_index', 'coleman_liau_index', 'dale_chall_readability_score',
+'flesch_kincaid_grade', 'flesch_reading_ease', 'gunning_fog', 'linsear_write_formula',
+'lix', 'mcalpine_eflaw', 'new_dale_chall_readability_score', 'rix', 'smog',
+'smog_grade', 'spache_readability', 'text_standard']
+
+```
+
+[docs/formulas.md](https://github.com/textstat/textstat/blob/main/docs/formulas.md)
+explains what the scores mean.
+
+### Words and sentences
+
+A text has `words` and `sentences`, which have statistics of their own. Find the ones
+that you are looking for with `filter`:
+
+```python
+>>> from textstat import Sentence, Word
+
+>>> text.words[0].syllables
+2
+
+>>> text.filter(Word.length >= 10)
+[Word('conversations'), Word('conversations')]
+
+>>> text.filter(Sentence.length > 50) == text.sentences
+True
+
+>>> text.polysyllables
+[Word('beginning'), Word('conversations'), Word('conversations')]
+
+>>> text.difficult_words
+[Word('Alice'), Word('conversations'), Word('Alice'), Word('conversations')]
+
+```
+
+Use `avg` to make your own statistics:
+
+```python
+>>> text.avg("syllables", per="words")
+1.368421052631579
+
+```
+
+### Languages
+
+`textstat.Text` is for English. Every other language has the same classes, and the
+formulas that were designed for it:
+
+```python
+>>> cuento = textstat.es.Text("Tenía un caballo flaco y un perro corredor.")
+
+>>> cuento.fernandez_huerta(rounding=1)
+78.7
+
+>>> textstat.languages
+('ar', 'de', 'en', 'es', 'fr', 'hu', 'it', 'nl', 'pl', 'ru')
+
+```
+
+### Citations
+
+Formulas know which paper they come from:
+
+```python
+>>> print(textstat.Text.flesch_reading_ease.cite("apa"))
+Flesch, R. (1948). A new readability yardstick. Journal of Applied Psychology, 32(3), 221-232. https://doi.org/10.1037/h0057532
+
+>>> textstat.Text.flesch_reading_ease.citation.url
+'https://doi.org/10.1037/h0057532'
+
+```
+
+The other styles are `harvard`, `mla`, `chicago` and `bibtex`.
+
+### Make it your own
+
+Any part can be replaced by subclassing. For example, to count syllables with something
+else:
+
+```python
+>>> class MyWord(textstat.Word):
+...     syllable_counter = lambda word: 1
+
+>>> class MyText(textstat.Text):
+...     word_class = MyWord
+
+>>> MyText("Alice was beginning").syllables
+3
+
+```
+
+[docs/customising.md](https://github.com/textstat/textstat/blob/main/docs/customising.md)
+explains how to replace other parts, write a formula, or add a language.
+
+### Command line
+
+```
+$ textstat alice.txt
+alice.txt
+Word count: 57
+Sentence count: 1
+...
+
+$ textstat alice.txt --formula lix --json
+$ textstat cuento.txt --lang es
+$ textstat --cite bibtex --formula smog
+```
 
 ## Installation
 
@@ -55,3 +176,14 @@ pip install textstat
 ```
 conda install textstat
 ```
+
+`textstat` has no dependencies, and needs Python 3.10 or newer.
+
+If you are upgrading from 0.7, see the
+[migration guide](https://github.com/textstat/textstat/blob/main/docs/migration.md).
+
+## Licence
+
+MIT. The syllable counts of English words are derived from the
+[CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), under
+[its own licence](https://github.com/textstat/textstat/blob/main/textstat/en/resources/syllables.LICENSE).

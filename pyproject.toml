@@ -1,6 +1,6 @@
 [project]
 name = "textstat"
-version = "1.0.0-alpha.1"
+version = "1.0.0-rc.1"
 description = "Textstat is an easy to use Python library that analyzes text to provide detailed statistics, readability scores, and complexity metrics. Perfect for content analysis, education, and natural language processing."
 authors = [{ name = "Alex Ward", email = "alxwrd@googlemail.com" }]
 requires-python = ">=3.10.0,<4.0.0"
@@ -53,6 +53,11 @@ build = "uv build"
 _publish = "uv publish"
 release = ["build", "_publish"]
 cov-report = "uv run python -m http.server -d tests/coverage_report -b 127.0.0.1"
+
+[tool.pytest.ini_options]
+addopts = "--doctest-glob='*.md' --doctest-glob='textstat/__init__.py'"
+testpaths = ["tests", "docs", "README.md", "textstat/__init__.py"]
+doctest_optionflags = ["ELLIPSIS", "NORMALIZE_WHITESPACE"]
 
 [tool.coverage.run]
 omit = [
