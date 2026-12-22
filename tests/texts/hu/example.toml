@@ -1,0 +1,19 @@
+text = """
+A kisfiú elégedetten játszik a kertben. Az édesanyja közben finom ebédet főz a
+konyhában.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 14
+letters = 74
+characters = 76
+sentences = 2
+syllables = 31
+monosyllables = 5
+polysyllables = 5
+long_words = 5
+words_over_4_syllables = 1

@@ -1,0 +1,18 @@
+text = """
+Le petit chat dort sur la chaise rouge. Quand la pluie tombe, il regarde
+tranquillement par la fenêtre.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 18
+letters = 83
+characters = 86
+sentences = 2
+syllables = 24
+monosyllables = 14
+polysyllables = 1
+long_words = 3

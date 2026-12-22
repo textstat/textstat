@@ -1,0 +1,20 @@
+text = """
+كَتَبَ الوَلَدُ دَرْسًا. هُمْ مُسْتَخْدَمُونَ.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 5
+letters = 22
+characters = 42
+sentences = 2
+syllables = 16
+monosyllables = 1
+polysyllables = 4
+long_words = 1
+words_over_5_letters = 1
+complex_words = 1
+faseeh_words = 1

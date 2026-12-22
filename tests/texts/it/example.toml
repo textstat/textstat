@@ -1,0 +1,18 @@
+text = """
+Il nonno cammina ogni mattina verso il mercato. Compra pane fresco, frutta matura
+e qualche fiore per la nonna.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 19
+letters = 90
+characters = 93
+sentences = 2
+syllables = 37
+monosyllables = 5
+polysyllables = 4
+long_words = 4

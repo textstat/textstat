@@ -1,0 +1,18 @@
+text = """
+En un lugar de la Mancha, de cuyo nombre no quiero acordarme, vivía un hidalgo.
+Tenía un caballo flaco y un perro corredor.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 23
+letters = 97
+characters = 101
+sentences = 2
+syllables = 43
+monosyllables = 10
+polysyllables = 6
+long_words = 4

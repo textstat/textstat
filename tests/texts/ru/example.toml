@@ -1,0 +1,17 @@
+text = """
+Старый рыбак живёт у моря. Каждое утро он выходит на лодке и ловит рыбу.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 14
+letters = 57
+characters = 59
+sentences = 2
+syllables = 26
+monosyllables = 4
+polysyllables = 2
+long_words = 1

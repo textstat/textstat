@@ -1,0 +1,18 @@
+text = """
+Der alte Mann wohnt in einem kleinen Haus am Waldrand. Jeden Morgen füttert er
+geduldig seine Hühner, und danach trinkt er Kaffee.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 22
+letters = 106
+characters = 109
+sentences = 2
+syllables = 35
+monosyllables = 10
+polysyllables = 1
+long_words = 4

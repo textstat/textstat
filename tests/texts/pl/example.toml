@@ -1,0 +1,19 @@
+text = """
+Nasz sąsiad codziennie czyta gazetę w ogrodzie. Jego najstarsza córka studiuje
+architekturę w Krakowie.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 14
+letters = 88
+characters = 90
+sentences = 2
+syllables = 34
+monosyllables = 3
+polysyllables = 7
+long_words = 6
+words_over_3_syllables = 1

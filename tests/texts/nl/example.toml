@@ -1,0 +1,18 @@
+text = """
+De kleine jongen speelt buiten in de tuin. Zijn zusje leest een spannend verhaal
+over een piraat.
+"""
+
+[meta]
+title = "Example"
+author = "textstat"
+
+[statistics]
+words = 17
+letters = 79
+characters = 81
+sentences = 2
+syllables = 25
+monosyllables = 9
+polysyllables = 0
+long_words = 2
