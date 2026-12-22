@@ -192,11 +192,13 @@ def citeable(**metadata: Any) -> _Decorator:
             authors=["Flesch, R."],
             title="A new readability yardstick",
             year=1948,
-            journal="Journal of Applied Psychology",
-            volume=32,
-            issue=3,
-            pages="221-233",
-            doi="10.1037/h0057532"
+            source=JournalSource(
+                name="Journal of Applied Psychology",
+                volume=32,
+                issue=3,
+                pages="221-233",
+            ),
+            doi="10.1037/h0057532",
         )
         def flesch_reading_ease(self) -> float:
             return (

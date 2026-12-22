@@ -59,7 +59,10 @@ def __getattr__(name: str):
         if hasattr(textstat, name):
             return getattr(textstat, name)
 
-    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
+    message = f"module '{__name__}' has no attribute '{name}'"
+    if len(name) == 2:
+        message += f". The languages are: {', '.join(languages)}"
+    raise AttributeError(message)
 
 
 def __dir__() -> list[str]:

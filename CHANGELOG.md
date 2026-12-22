@@ -13,6 +13,7 @@ Changes before 1.0 are in the
 
 - Properties are only calculated once for each object. `scores` is about five times faster
   for long texts
+- The error for an unknown language, such as `textstat.xx`, lists the languages
 
 ### Fixed
 

@@ -50,6 +50,11 @@ def test_unknown_attribute():
         _ = textstat.foo
 
 
+def test_unknown_language():
+    with pytest.raises(AttributeError, match="'xx'. The languages are: ar, de, en"):
+        _ = textstat.xx
+
+
 @pytest.mark.parametrize("value", [None, b"bytes", 3])
 def test_text_must_be_a_string(value):
     with pytest.raises(TypeError, match="needs a string.*Text.load"):

@@ -1,4 +1,4 @@
-"""What every language must do. See docs/languages.md."""
+"""What every language must do. See docs/customising.md."""
 
 import importlib
 import inspect
