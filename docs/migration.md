@@ -21,13 +21,32 @@ text.word_count
 The old functions still work, and so does `from textstat import textstat`. They give a
 `DeprecationWarning` that says what to use instead, and will be removed in version 2.0. They
 take the same arguments, but count and calculate like 1.0, so
-[scores are different](#scores-that-are-different).
+[scores are different](#why-did-my-scores-change).
 
 Python only shows a `DeprecationWarning` for code in `__main__` and in tests. To see all of
 them, use `python -W default::DeprecationWarning`.
 
 Python 3.11 or newer is required. There are no dependencies anymore, so NLTK and
 its download of CMUdict are no longer needed.
+
+## Imports
+
+These still work:
+
+```python
+import textstat
+from textstat import textstat
+from textstat import flesch_reading_ease
+from textstat.textstat import textstatistics
+```
+
+These have changed:
+
+| 0.7 | 1.0 |
+| --- | --- |
+| `from textstat import *`, then `textstat.lix(s)` | `import textstat`. A star import now gives `Text`, `Sentence`, `Word` and the languages, and not `textstat` |
+| `type(textstat)()` or `textstat.__class__()`, for separate settings | `from textstat.textstat import textstatistics`, then `textstatistics()` |
+| `from textstat.backend import ...` | Removed. It was internal, so use `Text` or the old functions |
 
 ## Settings
 
@@ -66,7 +85,7 @@ Scores are not rounded unless you ask for it.
 If you used an alpha version of 1.0: `text.word_count` is now a number. The `Counter` is
 `text.word_frequencies`.
 
-## Scores that are different
+## Why did my scores change?
 
 Expect small differences in every score, because words, sentences and syllables are
 counted more accurately. In 0.7:
