@@ -4,9 +4,36 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
-from typing import Any, cast
+from typing import Any, Protocol, Self, cast, overload
 
 
+class BoundFormula(Protocol):  # pragma: no cover
+    """A formula of a text, such as `text.lix`."""
+
+    def __call__(self, *, rounding: int | None = None) -> float: ...
+
+
+class Formula(Protocol):  # pragma: no cover
+    """A formula that has no other arguments than `rounding`."""
+
+    is_formula: bool
+
+    def __call__(self, text: Any, /, *, rounding: int | None = None) -> float: ...
+
+    @overload
+    def __get__(self, instance: None, owner: type) -> Self: ...
+    @overload
+    def __get__(self, instance: object, owner: type | None = None) -> BoundFormula: ...
+
+
+# A formula with arguments of its own. Type checkers don't check them, because there is
+# no way to add `rounding` to the arguments of a function.
+@overload
+def formula(func: Callable[[Any, Any], float]) -> Callable[..., float]: ...
+@overload
+def formula(func: Callable[[Any], float]) -> Formula: ...
+@overload
+def formula(func: Callable[..., float]) -> Callable[..., float]: ...
 def formula(func: Callable[..., float]) -> Callable[..., float]:
     """Mark a method as a readability formula.
 

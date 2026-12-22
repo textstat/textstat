@@ -1,8 +1,13 @@
 """Decorator for adding citation metadata to methods."""
 
+from __future__ import annotations
+
 import functools
 from collections.abc import Callable
-from typing import Any, Generic, Protocol, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, Generic, Protocol, Self, TypeVar, overload
+
+from textstat.formula import Formula
+from textstat.properties import typedproperty
 
 from .formatters import get_formatter, list_formatters
 from .metadata import Citation
@@ -30,7 +35,6 @@ class CitableMethod(Generic[Result]):
         self,
         func: Callable[..., Result],
         citation: Citation,
-        is_property: bool = False,
         instance: Any = None,
         owner: type | None = None,
     ):
@@ -38,40 +42,30 @@ class CitableMethod(Generic[Result]):
         self.citation = citation
         self.instance = instance
         self.owner = owner
-        self._is_property = is_property
 
         functools.update_wrapper(self, func)
 
     def __repr__(self) -> str:
         """Return a string representation similar to functions/methods."""
-        if self._is_property:
-            return f"<citeable property {self.__qualname__} at {hex(id(self))}>"
-        elif self.instance is not None:
+        if self.instance is not None:
             return f"<bound citeable method {self.__qualname__} of {self.instance!r}>"
         else:
             return f"<citeable function {self.__qualname__} at {hex(id(self))}>"
 
-    def __get__(
-        self, instance: Any, owner: type | None = None
-    ) -> "CitableMethod[Result]":
+    def __get__(self, instance: Any, owner: type | None = None) -> Self:
         """Descriptor protocol: handle instance vs class access.
 
-        args:
+        Args:
             instance: The instance accessing the method (None for class access).
             owner: The class that owns the method.
 
         Returns:
-            For properties on instance access: the computed property value
-            For methods on instance access: a new CitableMethod bound to instance
+            For instance access: a new CitableMethod bound to the instance
             For class access: a new CitableMethod for citation access
         """
-        if instance is not None and self._is_property:
-            # `citeable` tells type checkers that properties are `Any`
-            return cast(Any, self.func(instance))
-
         # This object is shared by all instances of the class, so it can't hold
         # the instance itself.
-        return type(self)(self.func, self.citation, self._is_property, instance, owner)
+        return type(self)(self.func, self.citation, instance, owner)
 
     def __call__(self, *args: Any, **kwargs: Any) -> Result:
         """Call the wrapped function.
@@ -133,9 +127,44 @@ class CitableMethod(Generic[Result]):
         return list_formatters()
 
 
+class CitableProperty(CitableMethod[Result]):
+    """A property with citation metadata.
+
+    On an instance (text.reading_time) it is the value of the property. On the class
+    (Text.reading_time) it gives access to the citation.
+    """
+
+    def __repr__(self) -> str:
+        return f"<citeable property {self.__qualname__} at {hex(id(self))}>"
+
+    # On an instance this gives the value, and not a method
+    @overload
+    def __get__(self, instance: None, owner: type) -> Self: ...
+    @overload
+    def __get__(self, instance: object, owner: type | None = None) -> Result: ...
+    def __get__(  # ty: ignore[incompatible-method-override]
+        self, instance: Any, owner: type | None = None
+    ) -> Any:
+        if instance is None:
+            return super().__get__(None, owner)
+        return self.func(instance)
+
+
+if TYPE_CHECKING:  # pragma: no cover
+
+    class CitableFormula(CitableMethod[float]):
+        """What a cited formula is for type checkers, so that they know `rounding`."""
+
+        def __call__(self, *args: Any, rounding: int | None = None) -> float: ...
+
+
 class _Decorator(Protocol):  # pragma: no cover
     @overload
-    def __call__(self, target: property, /) -> Any: ...
+    def __call__(self, target: typedproperty[Result], /) -> CitableProperty[Result]: ...
+    @overload
+    def __call__(self, target: property, /) -> CitableProperty[Any]: ...
+    @overload
+    def __call__(self, target: Formula, /) -> CitableFormula: ...
     @overload
     def __call__(self, target: Callable[..., Result], /) -> CitableMethod[Result]: ...
 
@@ -190,7 +219,7 @@ def citeable(**metadata: Any) -> _Decorator:
         ```
     """
 
-    def decorator(target: Callable | property, /) -> Any:
+    def decorator(target: Callable | property | typedproperty, /) -> Any:
         """Inner decorator that creates CitableMethod wrapper.
 
         Args:
@@ -199,12 +228,14 @@ def citeable(**metadata: Any) -> _Decorator:
         Returns:
             CitableMethod wrapper around the function.
         """
-        is_property = isinstance(target, property)
-        func = target.fget if isinstance(target, property) else target
+        if isinstance(target, (property, typedproperty)):
+            wrapper, func = CitableProperty, target.fget
+        else:
+            wrapper, func = CitableMethod, target
 
         if not callable(func):
             raise TypeError(f"Cannot decorate {type(func).__name__}: not callable")
 
-        return CitableMethod(func, Citation(**metadata), is_property)
+        return wrapper(func, Citation(**metadata))
 
     return decorator

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from textstat.citation import JournalSource, citeable
 from textstat.en.word import Word
+from textstat.properties import typedproperty
 
 if TYPE_CHECKING:  # pragma: no cover
     from textstat.core.mixins import Span as _Base
@@ -48,7 +49,7 @@ class Span(_Base):
         source=JournalSource(name="Cognition", volume=109, issue=2, pages="193-210"),
         doi="10.1016/j.cognition.2008.07.008",
     )
-    @property
+    @typedproperty
     def reading_time(self) -> float:
         """Estimate the reading time in milliseconds.
 

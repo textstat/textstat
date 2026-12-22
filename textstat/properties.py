@@ -108,3 +108,14 @@ class filterableproperty(_textstatproperty[Value]):
     def __get__(self, obj: object, objtype: type | None = None) -> Value: ...
     def __get__(self, obj: object, objtype: Any = None) -> Any:
         return Comparable(self.prop_name, objtype) if obj is None else self.fget(obj)
+
+
+class typedproperty(_textstatproperty[Value]):
+    """A `property` that can be used below `@citeable` without losing its type."""
+
+    @overload
+    def __get__(self, obj: None, objtype: type) -> Self: ...
+    @overload
+    def __get__(self, obj: object, objtype: type | None = None) -> Value: ...
+    def __get__(self, obj: object, objtype: Any = None) -> Any:
+        return self if obj is None else self.fget(obj)
