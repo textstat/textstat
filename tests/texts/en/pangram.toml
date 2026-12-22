@@ -16,6 +16,7 @@ polysyllables = 0
 long_words = 0
 miniwords = 4
 difficult_words = 0
+spache_difficult_words = 2  # fox, lazy
 complex_words = 0
 first_100_words_sentences = 1
 first_100_words_polysyllables = 0

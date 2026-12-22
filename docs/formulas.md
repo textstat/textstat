@@ -23,7 +23,7 @@ Every formula is a method of `Text`. All of them:
 | `gunning_fog` | years of education | See complex words below |
 | `dale_chall_readability_score` | 4.9 or lower is grade 4, 10 or higher is college graduate | The formula of 1948 |
 | `new_dale_chall_readability_score` | cloze score, **higher is easier** | The formula of 1995 |
-| `spache_readability` | US grade, up to 4 | An approximation, see difficult words below |
+| `spache_readability` | US grade, up to 4 | Uses a shorter list of easy words, see below |
 | `mcalpine_eflaw` | 20 or lower is very easy, 30 or higher is very confusing | For learners of English |
 | `lix` | below 30 is very easy, above 60 is very difficult | |
 | `rix` | 7.2 or higher is college level | |
@@ -65,7 +65,14 @@ diphthongs, by the spelling rules of the language.
 **Difficult words** (`Word.is_difficult`) are not on the Dale-Chall list of 3,000 familiar
 words. Regular inflections of words on the list are also familiar. Names should be too, but
 textstat can't recognise them, so texts with many names score higher than they should.
-Spache used a shorter list, so `spache_readability` is lower than with the original list.
+
+`spache_readability` uses `Word.is_spache_difficult`, with Dale's older list of 769 easy
+words. A word that is repeated counts once. The list is from the reprint of Lorge's "Predicting
+Readability" (1944) in [The Classic Readability Studies](https://files.eric.ed.gov/fulltext/ED506404.pdf),
+pages 56 to 59. That reprint has misprints: "pul", and "cap", "lead", "out" and "would" are
+listed twice. From their alphabetical position these are "pull", "cup", "load", "our" and
+"wood". The reprint has 11 or 12 words fewer than the 769 in its title, and it is unknown
+which are missing.
 
 **Complex words** (`Word.is_complex`) have three or more syllables. Hyphenated words don't
 count if their parts are short, and neither do words that only reach three syllables with

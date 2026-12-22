@@ -36,6 +36,7 @@ polysyllables = 14
 long_words = 32
 miniwords = 131
 difficult_words = 21
+spache_difficult_words = 35
 complex_words = 13
 first_100_words_sentences = 5
 first_100_words_polysyllables = 4

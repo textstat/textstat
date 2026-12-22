@@ -31,6 +31,7 @@ polysyllables = 29
 long_words = 38
 miniwords = 58
 difficult_words = 38
+spache_difficult_words = 52  # "news-telling" is easy: "news" looks like a form of "new"
 complex_words = 23
 first_100_words_sentences = 3
 first_100_words_polysyllables = 18

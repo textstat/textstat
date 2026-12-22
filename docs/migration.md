@@ -73,6 +73,7 @@ Larger differences:
 | --- | --- |
 | `reading_time` | In **milliseconds**, and no longer seconds. It uses the complete model of Demberg and Keller, and not only its 14.69 ms per character, so times are about five times longer and more realistic. English only |
 | `dale_chall_readability_score` | Regular inflections of easy words ("cats", "walked") are no longer difficult, so scores are lower |
+| `spache_readability` | Uses Dale's list of 769 easy words, as published, instead of the Dale-Chall list of 3,000. Scores are higher |
 | `gunning_fog` | Follows Gunning's definition of complex words. In 0.7, words on the Dale-Chall list were never complex |
 | `coleman_liau_index` | Uses the published coefficient, 0.0588 instead of 0.058 |
 | `text_standard` | A Flesch reading ease of 100 or higher counts as grade 5. In 0.7 it counted as grade 13 |

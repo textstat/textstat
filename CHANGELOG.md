@@ -23,6 +23,7 @@ A rewrite. See the [migration guide](docs/migration.md) for changes since 0.7.
 - `stats_full` no longer includes the counts, which were the same as the unique counts
 - `dale_chall_readability_score` is the formula of 1948, as in 0.7.
   `dale_chall_readability_score_original` is removed
+- `spache_readability` uses Dale's list of 769 easy words
 - Formulas return 0.0 for texts without words
 - A formula accessed on one text no longer uses another text
 

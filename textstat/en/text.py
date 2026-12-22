@@ -260,13 +260,15 @@ class Text(mixins.Span, core.mixins.Lix, core.Text):
         Returns the US grade level required to understand the text. Best for texts
         up to grade 4.
 
-        This is an approximation. Spache uses Dale's list of 769 easy words, and here
-        `Word.is_difficult` uses the larger Dale-Chall list. The score is therefore
-        lower than one with Spache's list.
+        Repeated words count as one difficult word. See `Word.is_spache_difficult` for
+        which words are difficult.
         """
+        difficult = {
+            word.text.lower() for word in self.filter(Word.is_spache_difficult)
+        }
         return (
             0.141 * self.avg("words", per="sentences")
-            + 8.6 * self.avg("difficult_words", per="words")
+            + 8.6 * len(difficult) / len(self.words)
             + 0.839
         )
 

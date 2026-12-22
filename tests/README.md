@@ -39,6 +39,7 @@ long_words = 0      # more than 6 letters
 # Only for English:
 miniwords = 4       # 3 letters or fewer
 difficult_words = 0 # not on the Dale-Chall list
+spache_difficult_words = 2 # different words, not on Dale's list of 769 words
 complex_words = 0   # polysyllables, without some exceptions. See Word.is_complex
 first_100_words_sentences = 1
 first_100_words_polysyllables = 0

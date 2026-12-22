@@ -100,7 +100,9 @@ FORMULAS = {
         ),
         "gunning_fog": fog("complex_words"),
         "spache_readability": lambda c: (
-            0.141 * c.words_per_sentence + 0.086 * c.percent("difficult_words") + 0.839
+            0.141 * c.words_per_sentence
+            + 0.086 * c.percent("spache_difficult_words")
+            + 0.839
         ),
         "mcalpine_eflaw": lambda c: (c.words + c.miniwords) / c.sentences,
     },

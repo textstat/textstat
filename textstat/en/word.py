@@ -44,15 +44,31 @@ class Word(core.Word):
         Dale and Chall also treat names as familiar. Names can't be recognised
         reliably, so here they are difficult unless they are on the list.
         """
+        return not self.__is_familiar("dale_chall_3000.txt")
+
+    @filterableproperty
+    def is_spache_difficult(self) -> bool:
+        """Whether the word is unfamiliar, according to Spache.
+
+        Like `is_difficult`, but with Dale's shorter list of 769 easy words, which most
+        children know when they enter first grade.
+
+        The list is from a reprint of Lorge (1944), with its misprints corrected. See
+        docs/formulas.md.
+        """
+        return not self.__is_familiar("dale_769.txt")
+
+    def __is_familiar(self, filename: str) -> bool:
+        words = load_words("textstat.en.resources", filename)
         word = re.sub("[’ʼ]", "'", self.text.lower())
-        return not (
-            self.__is_familiar(word)
-            or all(self.__is_familiar(part) for part in re.split("[-‐‑_]", word))
+
+        return self.__is_inflection(word, words) or all(
+            self.__is_inflection(part, words) for part in re.split("[-‐‑_]", word)
         )
 
     @staticmethod
-    def __is_familiar(word: str) -> bool:
-        words = load_words("textstat.en.resources", "dale_chall_3000.txt")
+    def __is_inflection(word: str, words: frozenset[str]) -> bool:
+        """Whether a word, or the word that it is a regular inflection of, is listed."""
         word = word.removesuffix("'s")
 
         if word in words or re.search(r"\d", word):

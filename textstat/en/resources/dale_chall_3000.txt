@@ -127,6 +127,7 @@ axe
 baa
 babe
 babies
+baby
 back
 background
 backward
