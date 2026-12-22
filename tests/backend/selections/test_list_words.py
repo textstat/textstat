@@ -11,6 +11,7 @@ from textstat.backend import selections
     [
         (resources.EMPTY_STR, False, False, False, False, False, []),
         (resources.EASY_WORD, False, False, False, False, False, [resources.EASY_WORD]),
+        ("I don\u2019t", False, False, False, True, False, ["I", "don", "t"]),
         (
             resources.EASY_WORD,
             False,

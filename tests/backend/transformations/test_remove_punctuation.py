@@ -12,6 +12,9 @@ from .. import resources
         ("They're here", "They're here", False),
         ("They're here, and they're there.", "Theyre here and theyre there", True),
         ("They're here, and they're there.", "They're here and they're there", False),
+        ("They\u2019re here", "They're here", False),
+        ("They\u2019re here", "Theyre here", True),
+        ("\u2018They\u2019re here\u2019 she said", "They're here she said", False),
         (
             """Who's there?I have ... no time for this...
             nonsense...my guy! a who's-who, veritably.""",
