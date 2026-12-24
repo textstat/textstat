@@ -12,6 +12,8 @@ from .. import resources
         ("They're here", "They're here", False),
         ("They're here, and they're there.", "Theyre here and theyre there", True),
         ("They're here, and they're there.", "They're here and they're there", False),
+        ("He said 'the dog' is 'so sad'.", "He said the dog is so sad", False),
+        ("It's 'real', isn't it?", "It's real isn't it", False),
         (
             """Who's there?I have ... no time for this...
             nonsense...my guy! a who's-who, veritably.""",
