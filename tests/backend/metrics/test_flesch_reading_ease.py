@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from textstat.backend import metrics
+
 from .. import resources
 
 
@@ -15,6 +16,7 @@ from .. import resources
         (resources.PUNCT_TEXT, "en_US", 81.148),
         (resources.LONG_TEXT, "en_US", 59.771),
         (resources.LONG_TEXT, "de_DE", 66.279),
+        (resources.LONG_TEXT, "de-DE", 66.279),
         (resources.LONG_SPANISH_TEXT, "es_ES", 65.967),
         (resources.LONG_TEXT, "fr_FR", 82.303),
         (resources.LONG_TEXT, "it_IT", 91.617),

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from textstat.backend import utils
 
 
@@ -11,6 +12,8 @@ from textstat.backend import utils
         ("en", "en"),
         ("en_GB", "en"),
         ("de_DE", "de"),
+        ("de-DE", "de"),
+        ("zh-Hant-TW", "zh"),
         ("es_ES", "es"),
         ("fr_FR", "fr"),
     ],
