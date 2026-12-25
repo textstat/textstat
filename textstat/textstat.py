@@ -825,8 +825,10 @@ class textstatistics:
             and is shorter than `syllable_threshold`, else False.
 
         """
-        return (len(word.split()) == 1) and (
-            not self.is_difficult_word(word, syllable_threshold)
+        return (
+            len(word.split()) == 1
+            and bool(selections.list_words(word))
+            and not self.is_difficult_word(word, syllable_threshold)
         )
 
     def dale_chall_readability_score(self, text: str) -> float:
