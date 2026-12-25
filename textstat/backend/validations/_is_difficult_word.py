@@ -3,6 +3,7 @@ from __future__ import annotations
 from ..utils._typed_cache import typed_cache
 from ..utils._get_lang_easy_words import get_lang_easy_words
 from ..counts._count_syllables import count_syllables
+from ..selections._list_words import list_words
 
 
 @typed_cache
@@ -35,10 +36,12 @@ def is_difficult_word(word: str, syllable_threshold: int, lang: str) -> bool:
     if len(word.split()) != 1:
         return False
 
-    easy_word_set = get_lang_easy_words(lang)
+    words = list_words(word, lowercase=True)
+    if not words:
+        return False
 
-    # easy set is all lowercase
-    word = word.lower()
+    word = words[0]
+    easy_word_set = get_lang_easy_words(lang)
 
     # Not hard
     if word in easy_word_set:
