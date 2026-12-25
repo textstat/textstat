@@ -3,7 +3,7 @@ from io import open
 
 setup(
     name="textstat",
-    packages=find_packages(),
+    packages=find_packages(exclude=("tests", "tests.*")),
     version="0.7.13",
     description="Calculate statistical features from text",
     author="Shivam Bansal, Chaitanya Aggarwal",
