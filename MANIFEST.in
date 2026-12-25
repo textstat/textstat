@@ -6,3 +6,4 @@ graft textstat/resources
 graft textstat/backend
 
 recursive-include textstat *.py
+recursive-include tests *.py
