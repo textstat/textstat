@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import Mock
+
 import pytest
 from textstat.backend import counts
 from .. import resources
@@ -53,3 +55,28 @@ def test_count_syllables_with_unknown_word():
     an unknown word.
     """
     assert counts.count_syllables("text_a", "en_US") == 2
+
+
+def test_repeated_words_preserve_frequency_and_reuse_hyphenation(monkeypatch):
+    from textstat.backend.counts import _count_syllables
+
+    cmu = {"lemon": [["L", "EH1", "M", "AH0", "N"]]}
+    hyphenator = Mock()
+    hyphenator.positions.return_value = [2, 4]
+    monkeypatch.setattr(_count_syllables, "get_cmudict", lambda lang: cmu)
+    monkeypatch.setattr(_count_syllables, "get_pyphen", lambda lang: hyphenator)
+
+    # Three two-syllable dictionary hits and two three-syllable fallbacks.
+    text = "Lemon, lemon LEMON! Daxify daxify."
+    try:
+        assert counts.count_syllables(text, "en_US") == 12
+        hyphenator.positions.assert_called_once_with("daxify")
+    finally:
+        counts.count_syllables.cache_clear()
+
+
+@pytest.mark.parametrize("lang", ["en_US", "de_DE", "es_ES"])
+def test_repeated_word_totals_across_languages(lang):
+    words = ["important", "example", "example", "important", "example"]
+    expected = sum(counts.count_syllables(word, lang) for word in words)
+    assert counts.count_syllables(" ".join(words), lang) == expected
