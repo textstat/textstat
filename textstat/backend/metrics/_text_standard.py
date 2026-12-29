@@ -42,7 +42,7 @@ def text_standard(text: str, lang: str) -> float:
 
     # Appending Flesch Reading Ease
     score = flesch_reading_ease(text, lang)
-    if score < 100 and score >= 90:
+    if score >= 90:
         grade.append(5)
     elif score < 90 and score >= 80:
         grade.append(6)

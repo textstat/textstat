@@ -11,6 +11,13 @@ from .. import resources
     [
         (resources.EMPTY_STR, "en_US", 0.0),
         (resources.EASY_TEXT, "en_US", 4.0),
+        # 13 monosyllables give a Reading Ease score of 109.04. Its vote
+        # brings grade 5 level with grade 6, and grade 5 occurs first.
+        (
+            "Their small brown horse likes to play with each small child at school.",
+            "en_US",
+            5.0,
+        ),
         (resources.SHORT_TEXT, "en_US", 2.0),
         (resources.PUNCT_TEXT, "en_US", 6.0),
         (resources.LONG_TEXT, "en_US", 11.0),
